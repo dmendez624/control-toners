@@ -3,14 +3,18 @@
 @inject IJSRuntime JS
 @inject ISnackbar Snackbar
 
-<PageHeader Titulo="Reporte mensual" Subtitulo="Formato «CONTROL DE TONER» más una hoja RESUMEN con stock y salidas por agencia.">
+<PageHeader Titulo="Reporte mensual" Subtitulo="Formato «CONTROL DE TONER» más RESUMEN con stock y salidas por agencia. Exporta a Excel o PDF.">
     <div class="mes-nav">
         <button class="icon-btn" @onclick="() => MoverAsync(-1)" aria-label="Mes anterior"><MudIcon Icon="@Icons.Material.Rounded.ChevronLeft" /></button>
         <span>@Ui.MesAnio(_anio, _mes)</span>
         <button class="icon-btn" @onclick="() => MoverAsync(1)" disabled="@EsMesActual" aria-label="Mes siguiente"><MudIcon Icon="@Icons.Material.Rounded.ChevronRight" /></button>
     </div>
-    <button class="btn btn-primary" @onclick="ExportarAsync" disabled="@(_reporte is null || _exportando)">
-        @if (_exportando) { <span class="spin"></span> } else { <MudIcon Icon="@Icons.Material.Rounded.Download" /> }
+    <button class="btn btn-tinted" @onclick="() => ExportarAsync(pdf: true)" disabled="@(_reporte is null || _exportando is not null)">
+        @if (_exportando == "pdf") { <span class="spin"></span> } else { <MudIcon Icon="@Icons.Material.Rounded.PictureAsPdf" /> }
+        Exportar a PDF
+    </button>
+    <button class="btn btn-primary" @onclick="() => ExportarAsync(pdf: false)" disabled="@(_reporte is null || _exportando is not null)">
+        @if (_exportando == "xlsx") { <span class="spin"></span> } else { <MudIcon Icon="@Icons.Material.Rounded.Download" /> }
         Exportar a Excel
     </button>
 </PageHeader>
@@ -123,7 +127,7 @@ else
     private int _mes = DateTime.Today.Month;
     private int _vista;
     private ReporteMensual? _reporte;
-    private bool _exportando;
+    private string? _exportando; // "pdf" | "xlsx" mientras se genera
 
     private string TextoAjustes => _reporte?.Resumen.Sum(r => r.Ajustes) is { } aj && aj != 0
         ? $"ajustes por conteo: {aj:+0;−0}"
@@ -143,14 +147,17 @@ else
         await CargarAsync();
     }
 
-    private async Task ExportarAsync()
+    private async Task ExportarAsync(bool pdf)
     {
-        _exportando = true;
+        _exportando = pdf ? "pdf" : "xlsx";
         try
         {
-            var bytes = Reportes.ExportarExcel(_reporte!);
-            await JS.DescargarAsync(_reporte!.NombreArchivo, bytes);
-            Snackbar.Add($"Descargado · {_reporte.NombreArchivo}", Severity.Success);
+            var r = _reporte!;
+            var (nombre, bytes) = pdf
+                ? (r.NombreArchivoPdf, await Task.Run(() => Reportes.ExportarPdf(r)))
+                : (r.NombreArchivo, Reportes.ExportarExcel(r));
+            await JS.DescargarAsync(nombre, bytes);
+            Snackbar.Add($"Descargado · {nombre}", Severity.Success);
         }
         catch (Exception ex)
         {
@@ -158,7 +165,7 @@ else
         }
         finally
         {
-            _exportando = false;
+            _exportando = null;
         }
     }
 }

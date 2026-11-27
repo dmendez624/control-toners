@@ -127,6 +127,24 @@ public class InventarioTests(BaseDatosPrueba bd)
     }
 
     [Fact]
+    public async Task El_reporte_mensual_se_exporta_a_PDF()
+    {
+        await bd.CargarSeedAsync();
+        var servicio = new ReporteService(bd.Fabrica);
+        var r = await servicio.GenerarAsync(2026, 11);
+        Assert.Equal("CONTROL DE TONER NOVIEMBRE 26.pdf", r.NombreArchivoPdf);
+
+        var bytes = servicio.ExportarPdf(r);
+        Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(bytes, 0, 4));
+
+        using var pdf = PdfSharp.Pdf.IO.PdfReader.Open(new MemoryStream(bytes), PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import);
+        Assert.True(pdf.PageCount >= 2); // 32 movimientos + resumen + agencias no caben en una hoja
+
+        if (Environment.GetEnvironmentVariable("CT_PDF_SALIDA") is { Length: > 0 } ruta)
+            await File.WriteAllBytesAsync(ruta, bytes); // para revisarlo a mano
+    }
+
+    [Fact]
     public async Task El_pedido_sugerido_completa_hasta_el_objetivo_y_exporta_Suministro_Cantidad()
     {
         await bd.CargarSeedAsync();

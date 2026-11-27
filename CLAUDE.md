@@ -14,6 +14,9 @@
   - **EF Core** con migraciones (code-first). `dotnet-ef` como herramienta local (`dotnet tool restore`).
 - **MudBlazor** para la UI (tema personalizado, ver Diseño)
 - **ClosedXML** para exportar a Excel
+- **PDFsharp-MigraDoc 6.2.4** para exportar el reporte mensual a PDF. **Fijado en 6.2.4 (última MIT)**: desde 6.5
+  la licencia es AGPL y la librería exige una licencia válida en tiempo de ejecución. No actualizar.
+  Fuente Segoe UI (Arial de respaldo) leída de C:\Windows\Fonts con un `IFontResolver` propio.
 
 ## Entorno
 - Servicio `MSSQL$SQLEXPRESS` con inicio **Manual**: el .bat de arranque lo inicia si está detenido.
@@ -71,6 +74,8 @@ Reporte mensual · Pedido sugerido · Catálogos (Tóner, Agencias).
 - **Reporte mensual**: `CONTROL DE TONER <MES> <AA>.xlsx`, hoja con el nombre del mes y columnas
   **CANTIDAD | EVENTO | SUMINISTRO | FECHA | DESTINO** (entradas con DESTINO = CENTRAL; los ajustes no salen ahí),
   más hoja **RESUMEN** (stock inicial, entradas, salidas, ajustes, stock final por tóner).
+  También se exporta a **PDF** (`CONTROL DE TONER <MES> <AA>.pdf`, A4 vertical, `Services/ReportePdf.cs`):
+  indicadores, tabla de control, resumen por tóner y salidas por agencia; encabezados repetidos y "Página X de Y".
 
 ## Importación inicial (seed re-ejecutable)
 - Datos limpios en `src/ControlToner/Data/Seed/seed.json` (generado una sola vez desde los Excel con

@@ -18,6 +18,7 @@ public sealed record ReporteMensual(int Anio, int Mes, List<FilaReporte> Filas, 
 {
     public string NombreMes => ReporteService.NombreMes(Mes);
     public string NombreArchivo => $"CONTROL DE TONER {NombreMes} {Anio % 100:00}.xlsx";
+    public string NombreArchivoPdf => Path.ChangeExtension(NombreArchivo, ".pdf");
     public int TotalEntradas => Filas.Where(f => f.Evento == "ENTRADA").Sum(f => f.Cantidad);
     public int TotalSalidas => Filas.Where(f => f.Evento == "SALIDA").Sum(f => f.Cantidad);
 }
@@ -147,6 +148,9 @@ public class ReporteService(IDbContextFactory<AppDbContext> dbf)
         wb.SaveAs(ms);
         return ms.ToArray();
     }
+
+    /// <summary>El mismo reporte en PDF (control, resumen y salidas por agencia).</summary>
+    public byte[] ExportarPdf(ReporteMensual r) => ReportePdf.Generar(r);
 
     internal static void EstiloTabla(IXLRange rango)
     {

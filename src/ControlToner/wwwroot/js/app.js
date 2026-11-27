@@ -2,7 +2,10 @@ window.ct = {
     /** Descarga un archivo generado en el servidor (DotNetStreamReference). */
     descargar: async function (nombre, streamRef) {
         const buffer = await streamRef.arrayBuffer();
-        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const tipo = nombre.toLowerCase().endsWith('.pdf')
+            ? 'application/pdf'
+            : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+        const blob = new Blob([buffer], { type: tipo });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
