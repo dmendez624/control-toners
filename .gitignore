@@ -1,0 +1,56 @@
+# Build
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+out/
+publish/
+artifacts/
+*.dll
+*.exe
+*.pdb
+
+# IDE
+.vs/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+!**/packages/build/
+project.lock.json
+project.fragment.lock.json
+
+# Test / coverage
+TestResults/
+[Tt]est[Rr]esult*/
+coverage*.json
+coverage*.xml
+*.coverage
+
+# Config local / secretos
+appsettings.*.local.json
+*.local.json
+.env
+.claude/settings.local.json
+
+# Exportes generados por la app y archivos temporales de Office
+exports/
+~$*.xlsx
+*.tmp
+
+# SO
+Thumbs.db
+Desktop.ini
+.DS_Store
