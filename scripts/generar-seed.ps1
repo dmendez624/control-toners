@@ -82,7 +82,6 @@ $toners = @(
     (T 'W2303A' '230A' 'HP' 'Magenta' 'Cartucho' 'CARTUCHO MAGENTA HP 4203/4303 (W2303A)' $imp230 'Cartucho Magenta HP LaserJet Pro 4203/MFP 4303 (230A - W2303A)' 2 6)
     (T 'S015337' 'S015337' 'Epson' 'Negro' 'Cinta' 'CINTA EPSON LQ-590 (S015337)' 'Epson LQ-590' 'Cinta Epson S015337 Black LQ-590' 3 15)
     (T 'S015335' 'S015335' 'Epson' 'Negro' 'Cinta' 'CINTA EPSON LQ-2090/FX-2190 (S015335)' 'Epson FX-2190; Epson LQ-2090' 'Cinta Epson S015335 Black FX-2190/LQ-2090' 1 3)
-    (T 'KY-MA4500' 'MA4500' 'Kyocera' 'Negro' 'Toner' 'TONER KYOCERA ECOSYS MA4500' 'Kyocera ECOSYS MA4500' 'Toner Cartridge Kyocera ECOSYS MA4500' 1 2)
 )
 
 $porColor = @{
@@ -102,7 +101,7 @@ function Get-Color([string]$t) {
 function Resolve-Codigo([string]$texto) {
     $t = ($texto.ToUpper() -replace '\s+', ' ').Trim()
     $fam = $null
-    if ($t -match 'KYOCERA') { return 'KY-MA4500' }
+    if ($t -match 'KYOCERA') { return $null }   # Kyocera no se controla en este sistema (decisión del usuario)
     if ($t -match 'LQ-590|S015337|SO15337') { return 'S015337' }
     if ($t -match 'LQ-2090|FX-2190|S015335') { return 'S015335' }
     if ($t -match 'W1510|4003') { return 'W1510A' }
@@ -156,7 +155,9 @@ foreach ($a in $archivos) {
             if ($cant -ne $colores.Count) { throw "Línea de colores con cantidad $cant en $a fila $($r.Fila)" }
             foreach ($c in $colores) { $partes += , @($porColor['230A'][$c], 1) }
         } else {
-            $partes += , @((Resolve-Codigo $texto), $cant)
+            $cod = Resolve-Codigo $texto
+            if (-not $cod) { continue }
+            $partes += , @($cod, $cant)
         }
 
         foreach ($p in $partes) {
@@ -211,7 +212,6 @@ foreach ($cod in 'W1510A', 'CF258A') {
     $detalles += [ordered]@{ codigo = $cod; cantidad = $neto; provisional = $true; pendiente = $false
         nota = 'no está en el conteo; = pedido 20/11 − salidas hasta 25/11' }
 }
-$detalles += [ordered]@{ codigo = 'KY-MA4500'; cantidad = $null; provisional = $false; pendiente = $true; nota = 'no está en el conteo' }
 
 $seed = [ordered]@{
     generado = (Get-Date).ToString('yyyy-MM-dd HH:mm')

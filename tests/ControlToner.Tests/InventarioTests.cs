@@ -23,9 +23,10 @@ public class InventarioTests(BaseDatosPrueba bd)
         await bd.CargarSeedAsync();
 
         await using var db = bd.Fabrica.CreateDbContext();
-        Assert.Equal(19, await db.Toners.CountAsync());
+        Assert.Equal(18, await db.Toners.CountAsync());
+        Assert.False(await db.Toners.AnyAsync(t => t.Marca == "Kyocera")); // no se controla en este sistema
         Assert.Equal(28, await db.Agencias.CountAsync());
-        Assert.Equal(94, await db.Movimientos.CountAsync(m => m.Tipo != TipoMovimiento.Ajuste));
+        Assert.Equal(93, await db.Movimientos.CountAsync(m => m.Tipo != TipoMovimiento.Ajuste));
         Assert.Equal(1, await db.Conteos.CountAsync());
 
         // El duplicado de 40 x W1510A del 20/11 se cargó una sola vez.
@@ -124,6 +125,22 @@ public class InventarioTests(BaseDatosPrueba bd)
         // Stock final del RESUMEN = stock actual (no hay movimientos después de noviembre).
         var stock = await StockPorCodigoAsync();
         Assert.All(r.Resumen, x => Assert.Equal(stock[x.Toner.Codigo], x.Final));
+    }
+
+    [Fact]
+    public async Task Un_toner_eliminado_no_aparece_en_el_reporte_de_meses_sin_movimientos()
+    {
+        await bd.CargarSeedAsync();
+        int cf280;
+        await using (var db = bd.Fabrica.CreateDbContext())
+            cf280 = (await db.Toners.SingleAsync(t => t.Codigo == "CF280A")).Id; // tiene stock (16) y ajuste en noviembre
+
+        // Al tener movimientos, «eliminar» lo desactiva.
+        Assert.False(await new CatalogoService(bd.Fabrica, _eventos).EliminarTonerAsync(cf280));
+
+        var reportes = new ReporteService(bd.Fabrica);
+        Assert.Contains((await reportes.GenerarAsync(2026, 11)).Resumen, x => x.Toner.Codigo == "CF280A"); // tuvo ajuste en el mes
+        Assert.DoesNotContain((await reportes.GenerarAsync(2026, 12)).Resumen, x => x.Toner.Codigo == "CF280A");
     }
 
     [Fact]

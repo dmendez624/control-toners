@@ -55,16 +55,15 @@ public class ReporteService(IDbContextFactory<AppDbContext> dbf)
         var inicial = await InventarioService.StockPorTonerAsync(db, desde.AddDays(-1));
         var toners = await db.Toners.AsNoTracking().OrderBy(t => t.Codigo).ToListAsync();
 
-        var resumen = toners.Select(t =>
-            {
-                var delToner = movs.Where(m => m.TonerId == t.Id).ToList();
-                return new ResumenToner(t,
-                    inicial.GetValueOrDefault(t.Id),
-                    delToner.Where(m => m.Tipo == TipoMovimiento.Entrada).Sum(m => m.Cantidad),
-                    delToner.Where(m => m.Tipo == TipoMovimiento.Salida).Sum(m => m.Cantidad),
-                    delToner.Where(m => m.Tipo == TipoMovimiento.Ajuste).Sum(m => m.Cantidad));
-            })
-            .Where(r => r.Toner.Activo || r.Inicial != 0 || r.Entradas + r.Salidas + Math.Abs(r.Ajustes) > 0)
+        // Los tóner desactivados (eliminados en Catálogos) solo aparecen en los meses en que tuvieron movimientos.
+        var resumen = toners
+            .Select(t => (Toner: t, DelToner: movs.Where(m => m.TonerId == t.Id).ToList()))
+            .Where(x => x.Toner.Activo || x.DelToner.Count > 0)
+            .Select(x => new ResumenToner(x.Toner,
+                inicial.GetValueOrDefault(x.Toner.Id),
+                x.DelToner.Where(m => m.Tipo == TipoMovimiento.Entrada).Sum(m => m.Cantidad),
+                x.DelToner.Where(m => m.Tipo == TipoMovimiento.Salida).Sum(m => m.Cantidad),
+                x.DelToner.Where(m => m.Tipo == TipoMovimiento.Ajuste).Sum(m => m.Cantidad)))
             .ToList();
 
         var porAgencia = movs.Where(m => m.Tipo == TipoMovimiento.Salida)

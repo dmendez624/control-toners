@@ -66,7 +66,8 @@ Reporte mensual · Pedido sugerido · Catálogos (Tóner, Agencias).
 - **Alerta** cuando stock ≤ StockMinimo (punto de pedido); "Agotado" cuando stock ≤ 0.
 - Consumo promedio = salidas de los últimos 3 meses (ventana móvil desde hoy) / 3.
 - Las salidas pueden dejar el stock negativo (solo se advierte), para no bloquear el registro si el dato está desfasado.
-- Tóner y agencias con movimientos no se borran: se desactivan.
+- Tóner y agencias con movimientos no se borran: se desactivan. Un tóner desactivado no sale en Stock ni
+  en Pedido, y en el reporte mensual solo aparece en los meses en que tuvo movimientos.
 - Los ajustes solo nacen de un conteo físico; para deshacerlos se elimina el conteo completo.
 - **Pedido sugerido**: para tóner con stock ≤ mínimo, sugerido = `StockObjetivo − stock actual`;
   se muestra el **consumo promedio mensual de los últimos 3 meses** como referencia; la cantidad es editable.
@@ -88,18 +89,18 @@ Reporte mensual · Pedido sugerido · Catálogos (Tóner, Agencias).
   - 4303 y 4203 → familia **230A** (W2300A–W2303A); lo confirma el conteo del 25/11.
   - REGIONAL A.V y ALTA VEREPAZ → **ALTA VERAPAZ**; AGENCIA QUICHE → **QUICHE**.
   - Entradas 2 × 40 W1510A del 20/11/2026 → **duplicado** (se carga una sola).
-- En los movimientos, el tóner se reconoce por la familia (4003, M404, 202A/M254, 213A, 230A, 26A, LQ-590, Kyocera)
+- En los movimientos, el tóner se reconoce por la familia (4003, M404, 202A/M254, 213A, 230A, 26A, LQ-590)
   más el color del texto; el código de color escrito en el Excel no es confiable.
 - Filas repetidas entre archivos de meses contiguos: por cada clave (fecha, evento, tóner, cantidad, destino)
   se toma el máximo de apariciones en un archivo, no la suma.
 - W1510A y CF258A no aparecen en el conteo del 25/11: se cargaron **provisionales** (`"provisional": true`)
   = pedido del 20/11 (factura: 40 y 20) − salidas hasta el 25/11 → 20 y 16. **Pendiente de confirmar por el usuario.**
-- Kyocera ECOSYS MA4500: sin conteo (`"pendiente": true`, su stock sale del historial = 1) y su código real
-  es desconocido (se usa `KY-MA4500`). **Pendiente.**
+- **Kyocera ECOSYS MA4500: NO se controla en este sistema** (decisión del usuario 27/11/2026). El generador
+  ignora las filas KYOCERA de los Excel; se borró también de la BD en uso (tenía 1 entrada del 11/09).
 - StockMinimo/StockObjetivo iniciales los propuso Claude (consumo sep–nov y últimos pedidos); se editan en Catálogos.
 - Se conservan 2 salidas idénticas del 13/10 (1 × W1510A a SAN MARCOS, mismo archivo): se asumen reales.
-- Resultado verificado de la importación: 19 tóner, 28 agencias, 94 movimientos (19 entradas, 75 salidas,
-  10/09–24/11/2026), conteo #1 con 18 tóner y 17 ajustes; stock total 184.
+- Resultado verificado de la importación: 18 tóner, 28 agencias, 93 movimientos (18 entradas, 75 salidas,
+  10/09–24/11/2026), conteo #1 con 18 tóner y 17 ajustes; stock total 183.
 - Los Excel de esta carpeta se borran solo cuando el usuario confirme que los datos cuadran; antes se
   verifica que estén en `..\ARCHIVOS MESES\` (el del inventario no está: copiarlo primero a `..\ARCHIVOS MESES\Noviembre\`).
 

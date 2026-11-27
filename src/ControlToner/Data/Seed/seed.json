@@ -1,5 +1,5 @@
 {
-    "generado":  "2026-11-27 12:49",
+    "generado":  "2026-11-27 16:57",
     "toners":  [
                    {
                        "codigo":  "W1510A",
@@ -216,18 +216,6 @@
                        "descripcionPedido":  "Cinta Epson S015335 Black FX-2190/LQ-2090",
                        "stockMinimo":  1,
                        "stockObjetivo":  3
-                   },
-                   {
-                       "codigo":  "KY-MA4500",
-                       "modelo":  "MA4500",
-                       "marca":  "Kyocera",
-                       "color":  "Negro",
-                       "tipo":  "Toner",
-                       "nombre":  "TONER KYOCERA ECOSYS MA4500",
-                       "impresoras":  "Kyocera ECOSYS MA4500",
-                       "descripcionPedido":  "Toner Cartridge Kyocera ECOSYS MA4500",
-                       "stockMinimo":  1,
-                       "stockObjetivo":  2
                    }
                ],
     "agencias":  [
@@ -468,22 +456,12 @@
                         {
                             "fecha":  "2026-09-11",
                             "tipo":  "Entrada",
-                            "codigo":  "W2133A",
-                            "cantidad":  5,
+                            "codigo":  "W1510A",
+                            "cantidad":  10,
                             "agencia":  "CENTRAL",
                             "referencia":  null,
                             "observacion":  null,
-                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 7: CARTUCHO MAGENTA HP 5800 (W2133A)"
-                        },
-                        {
-                            "fecha":  "2026-09-11",
-                            "tipo":  "Entrada",
-                            "codigo":  "KY-MA4500",
-                            "cantidad":  1,
-                            "agencia":  "CENTRAL",
-                            "referencia":  null,
-                            "observacion":  null,
-                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 4: TONER CARTRIDGE KYOCERA ECOSYS-MA 4500"
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 15: CARTUCHO NEGRO HP 4003 (W1510A)"
                         },
                         {
                             "fecha":  "2026-09-11",
@@ -508,12 +486,22 @@
                         {
                             "fecha":  "2026-09-11",
                             "tipo":  "Entrada",
-                            "codigo":  "W1510A",
-                            "cantidad":  10,
+                            "codigo":  "W2130A",
+                            "cantidad":  5,
                             "agencia":  "CENTRAL",
                             "referencia":  null,
                             "observacion":  null,
-                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 15: CARTUCHO NEGRO HP 4003 (W1510A)"
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 5: CARTUCHO NEGRO HP 5800 (W2130A)"
+                        },
+                        {
+                            "fecha":  "2026-09-11",
+                            "tipo":  "Entrada",
+                            "codigo":  "W2133A",
+                            "cantidad":  5,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 7: CARTUCHO MAGENTA HP 5800 (W2133A)"
                         },
                         {
                             "fecha":  "2026-09-11",
@@ -534,16 +522,6 @@
                             "referencia":  null,
                             "observacion":  null,
                             "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 8: CARTUCHO CYAN HP 5800 (W2131A)"
-                        },
-                        {
-                            "fecha":  "2026-09-11",
-                            "tipo":  "Entrada",
-                            "codigo":  "W2130A",
-                            "cantidad":  5,
-                            "agencia":  "CENTRAL",
-                            "referencia":  null,
-                            "observacion":  null,
-                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 5: CARTUCHO NEGRO HP 5800 (W2130A)"
                         },
                         {
                             "fecha":  "2026-09-14",
@@ -1415,13 +1393,6 @@
                                         "provisional":  true,
                                         "pendiente":  false,
                                         "nota":  "no está en el conteo; = pedido 20/11 − salidas hasta 25/11"
-                                    },
-                                    {
-                                        "codigo":  "KY-MA4500",
-                                        "cantidad":  null,
-                                        "provisional":  false,
-                                        "pendiente":  true,
-                                        "nota":  "no está en el conteo"
                                     }
                                 ]
                }
