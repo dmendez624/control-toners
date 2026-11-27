@@ -1,22 +1,60 @@
 using ControlToner.Components;
+using ControlToner.Data;
+using ControlToner.Data.Seed;
+using ControlToner.Services;
+using Microsoft.EntityFrameworkCore;
+using MudBlazor;
+using MudBlazor.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+builder.Services.AddDbContextFactory<AppDbContext>(o =>
+    o.UseSqlServer(builder.Configuration.GetConnectionString("ControlToner")));
+
+builder.Services.AddMudServices(c =>
+{
+    c.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.BottomCenter;
+    c.SnackbarConfiguration.ShowCloseIcon = false;
+    c.SnackbarConfiguration.VisibleStateDuration = 2600;
+    c.SnackbarConfiguration.ShowTransitionDuration = 180;
+    c.SnackbarConfiguration.HideTransitionDuration = 180;
+    c.SnackbarConfiguration.SnackbarVariant = Variant.Filled;
+    c.SnackbarConfiguration.MaxDisplayedSnackbars = 3;
+});
+
+builder.Services.AddSingleton<EventosInventario>();
+builder.Services.AddScoped<InventarioService>();
+builder.Services.AddScoped<MovimientoService>();
+builder.Services.AddScoped<ConteoService>();
+builder.Services.AddScoped<CatalogoService>();
+builder.Services.AddScoped<ReporteService>();
+builder.Services.AddScoped<PedidoService>();
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Crea/actualiza la base de datos con las migraciones pendientes.
+using (var scope = app.Services.CreateScope())
+{
+    var db = await scope.ServiceProvider.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContextAsync();
+    await db.Database.MigrateAsync();
+}
+
+// Importación inicial: dotnet run -- --importar [--si]
+if (args.Contains("--importar"))
+{
+    var dbf = app.Services.GetRequiredService<IDbContextFactory<AppDbContext>>();
+    var ruta = Path.Combine(AppContext.BaseDirectory, "Data", "Seed", "seed.json");
+    return await ImportadorSeed.EjecutarAsync(dbf, ruta, confirmado: args.Contains("--si"));
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-    app.UseHsts();
 }
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-app.UseHttpsRedirection();
 
 app.UseAntiforgery();
 
@@ -24,4 +62,5 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-app.Run();
+await app.RunAsync();
+return 0;

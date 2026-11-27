@@ -1,0 +1,1428 @@
+{
+    "generado":  "2026-11-27 12:49",
+    "toners":  [
+                   {
+                       "codigo":  "W1510A",
+                       "modelo":  "151A",
+                       "marca":  "HP",
+                       "color":  "Negro",
+                       "tipo":  "Cartucho",
+                       "nombre":  "CARTUCHO NEGRO HP 4003 (W1510A)",
+                       "impresoras":  "HP LaserJet Pro 4003, 4103; HP LaserJet Pro MFP 4103",
+                       "descripcionPedido":  "Cartucho Negro HP LaserJet Pro 4003/4103 (151A - W1510A)",
+                       "stockMinimo":  15,
+                       "stockObjetivo":  40
+                   },
+                   {
+                       "codigo":  "CF258A",
+                       "modelo":  "58A",
+                       "marca":  "HP",
+                       "color":  "Negro",
+                       "tipo":  "Cartucho",
+                       "nombre":  "CARTUCHO NEGRO HP M404 (CF258A)",
+                       "impresoras":  "HP LaserJet Pro M404; HP LaserJet Pro MFP M428",
+                       "descripcionPedido":  "Cartucho Negro HP LaserJet Pro M404/MFP M428 (58A - CF258A)",
+                       "stockMinimo":  5,
+                       "stockObjetivo":  20
+                   },
+                   {
+                       "codigo":  "CF226A",
+                       "modelo":  "26A",
+                       "marca":  "HP",
+                       "color":  "Negro",
+                       "tipo":  "Cartucho",
+                       "nombre":  "CARTUCHO NEGRO HP M402 (CF226A)",
+                       "impresoras":  "HP LaserJet Pro M402; HP LaserJet Pro MFP M426",
+                       "descripcionPedido":  "Cartucho Negro HP LaserJet Pro M402/MFP M426 (26A - CF226A)",
+                       "stockMinimo":  2,
+                       "stockObjetivo":  6
+                   },
+                   {
+                       "codigo":  "CF280A",
+                       "modelo":  "80A",
+                       "marca":  "HP",
+                       "color":  "Negro",
+                       "tipo":  "Cartucho",
+                       "nombre":  "CARTUCHO NEGRO HP M401 (CF280A)",
+                       "impresoras":  "HP LaserJet Pro 400 M401; HP LaserJet Pro 400 M425",
+                       "descripcionPedido":  "Cartucho Negro HP LaserJet Pro 400 M401/M425 (80A - CF280A)",
+                       "stockMinimo":  2,
+                       "stockObjetivo":  6
+                   },
+                   {
+                       "codigo":  "CF500A",
+                       "modelo":  "202A",
+                       "marca":  "HP",
+                       "color":  "Negro",
+                       "tipo":  "Cartucho",
+                       "nombre":  "CARTUCHO NEGRO HP M254 (CF500A)",
+                       "impresoras":  "HP LaserJet Pro M254; HP LaserJet Pro MFP M280, M281",
+                       "descripcionPedido":  "Cartucho Negro HP LaserJet Pro M254/MFP M280/M281 (202A - CF500A)",
+                       "stockMinimo":  2,
+                       "stockObjetivo":  6
+                   },
+                   {
+                       "codigo":  "CF501A",
+                       "modelo":  "202A",
+                       "marca":  "HP",
+                       "color":  "Cian",
+                       "tipo":  "Cartucho",
+                       "nombre":  "CARTUCHO CIAN HP M254 (CF501A)",
+                       "impresoras":  "HP LaserJet Pro M254; HP LaserJet Pro MFP M280, M281",
+                       "descripcionPedido":  "Cartucho Cian HP LaserJet Pro M254/MFP M280/M281 (202A - CF501A)",
+                       "stockMinimo":  2,
+                       "stockObjetivo":  6
+                   },
+                   {
+                       "codigo":  "CF502A",
+                       "modelo":  "202A",
+                       "marca":  "HP",
+                       "color":  "Amarillo",
+                       "tipo":  "Cartucho",
+                       "nombre":  "CARTUCHO AMARILLO HP M254 (CF502A)",
+                       "impresoras":  "HP LaserJet Pro M254; HP LaserJet Pro MFP M280, M281",
+                       "descripcionPedido":  "Cartucho Amarillo HP LaserJet Pro M254/MFP M280/M281 (202A - CF502A)",
+                       "stockMinimo":  2,
+                       "stockObjetivo":  6
+                   },
+                   {
+                       "codigo":  "CF503A",
+                       "modelo":  "202A",
+                       "marca":  "HP",
+                       "color":  "Magenta",
+                       "tipo":  "Cartucho",
+                       "nombre":  "CARTUCHO MAGENTA HP M254 (CF503A)",
+                       "impresoras":  "HP LaserJet Pro M254; HP LaserJet Pro MFP M280, M281",
+                       "descripcionPedido":  "Cartucho Magenta HP LaserJet Pro M254/MFP M280/M281 (202A - CF503A)",
+                       "stockMinimo":  2,
+                       "stockObjetivo":  6
+                   },
+                   {
+                       "codigo":  "W2130A",
+                       "modelo":  "213A",
+                       "marca":  "HP",
+                       "color":  "Negro",
+                       "tipo":  "Cartucho",
+                       "nombre":  "CARTUCHO NEGRO HP 5700/5800 (W2130A)",
+                       "impresoras":  "HP LaserJet Enterprise 5700, 6700, 6701; HP LaserJet Enterprise MFP 5800, 6800, 6801; HP LaserJet Enterprise Flow MFP 5800, 6800, 6801",
+                       "descripcionPedido":  "Cartucho de Tóner HP LaserJet Negro 5700/6700/5800/6800 (213A - W2130A)",
+                       "stockMinimo":  2,
+                       "stockObjetivo":  6
+                   },
+                   {
+                       "codigo":  "W2131A",
+                       "modelo":  "213A",
+                       "marca":  "HP",
+                       "color":  "Cian",
+                       "tipo":  "Cartucho",
+                       "nombre":  "CARTUCHO CIAN HP 5700/5800 (W2131A)",
+                       "impresoras":  "HP LaserJet Enterprise 5700, 6700, 6701; HP LaserJet Enterprise MFP 5800, 6800, 6801; HP LaserJet Enterprise Flow MFP 5800, 6800, 6801",
+                       "descripcionPedido":  "Cartucho de Tóner HP LaserJet Cyan 5700/6700/5800/6800 (213A - W2131A)",
+                       "stockMinimo":  2,
+                       "stockObjetivo":  6
+                   },
+                   {
+                       "codigo":  "W2132A",
+                       "modelo":  "213A",
+                       "marca":  "HP",
+                       "color":  "Amarillo",
+                       "tipo":  "Cartucho",
+                       "nombre":  "CARTUCHO AMARILLO HP 5700/5800 (W2132A)",
+                       "impresoras":  "HP LaserJet Enterprise 5700, 6700, 6701; HP LaserJet Enterprise MFP 5800, 6800, 6801; HP LaserJet Enterprise Flow MFP 5800, 6800, 6801",
+                       "descripcionPedido":  "Cartucho de Tóner HP LaserJet Yellow 5700/6700/5800/6800 (213A - W2132A)",
+                       "stockMinimo":  2,
+                       "stockObjetivo":  6
+                   },
+                   {
+                       "codigo":  "W2133A",
+                       "modelo":  "213A",
+                       "marca":  "HP",
+                       "color":  "Magenta",
+                       "tipo":  "Cartucho",
+                       "nombre":  "CARTUCHO MAGENTA HP 5700/5800 (W2133A)",
+                       "impresoras":  "HP LaserJet Enterprise 5700, 6700, 6701; HP LaserJet Enterprise MFP 5800, 6800, 6801; HP LaserJet Enterprise Flow MFP 5800, 6800, 6801",
+                       "descripcionPedido":  "Cartucho de Tóner HP LaserJet Magenta 5700/6700/5800/6800 (213A - W2133A)",
+                       "stockMinimo":  2,
+                       "stockObjetivo":  6
+                   },
+                   {
+                       "codigo":  "W2300A",
+                       "modelo":  "230A",
+                       "marca":  "HP",
+                       "color":  "Negro",
+                       "tipo":  "Cartucho",
+                       "nombre":  "CARTUCHO NEGRO HP 4203/4303 (W2300A)",
+                       "impresoras":  "HP LaserJet Pro 4203; HP LaserJet Pro MFP 4303",
+                       "descripcionPedido":  "Cartucho Negro HP LaserJet Pro 4203/MFP 4303 (230A - W2300A)",
+                       "stockMinimo":  2,
+                       "stockObjetivo":  6
+                   },
+                   {
+                       "codigo":  "W2301A",
+                       "modelo":  "230A",
+                       "marca":  "HP",
+                       "color":  "Cian",
+                       "tipo":  "Cartucho",
+                       "nombre":  "CARTUCHO CIAN HP 4203/4303 (W2301A)",
+                       "impresoras":  "HP LaserJet Pro 4203; HP LaserJet Pro MFP 4303",
+                       "descripcionPedido":  "Cartucho Cian HP LaserJet Pro 4203/MFP 4303 (230A - W2301A)",
+                       "stockMinimo":  2,
+                       "stockObjetivo":  6
+                   },
+                   {
+                       "codigo":  "W2302A",
+                       "modelo":  "230A",
+                       "marca":  "HP",
+                       "color":  "Amarillo",
+                       "tipo":  "Cartucho",
+                       "nombre":  "CARTUCHO AMARILLO HP 4203/4303 (W2302A)",
+                       "impresoras":  "HP LaserJet Pro 4203; HP LaserJet Pro MFP 4303",
+                       "descripcionPedido":  "Cartucho Amarillo HP LaserJet Pro 4203/MFP 4303 (230A - W2302A)",
+                       "stockMinimo":  2,
+                       "stockObjetivo":  6
+                   },
+                   {
+                       "codigo":  "W2303A",
+                       "modelo":  "230A",
+                       "marca":  "HP",
+                       "color":  "Magenta",
+                       "tipo":  "Cartucho",
+                       "nombre":  "CARTUCHO MAGENTA HP 4203/4303 (W2303A)",
+                       "impresoras":  "HP LaserJet Pro 4203; HP LaserJet Pro MFP 4303",
+                       "descripcionPedido":  "Cartucho Magenta HP LaserJet Pro 4203/MFP 4303 (230A - W2303A)",
+                       "stockMinimo":  2,
+                       "stockObjetivo":  6
+                   },
+                   {
+                       "codigo":  "S015337",
+                       "modelo":  "S015337",
+                       "marca":  "Epson",
+                       "color":  "Negro",
+                       "tipo":  "Cinta",
+                       "nombre":  "CINTA EPSON LQ-590 (S015337)",
+                       "impresoras":  "Epson LQ-590",
+                       "descripcionPedido":  "Cinta Epson S015337 Black LQ-590",
+                       "stockMinimo":  3,
+                       "stockObjetivo":  15
+                   },
+                   {
+                       "codigo":  "S015335",
+                       "modelo":  "S015335",
+                       "marca":  "Epson",
+                       "color":  "Negro",
+                       "tipo":  "Cinta",
+                       "nombre":  "CINTA EPSON LQ-2090/FX-2190 (S015335)",
+                       "impresoras":  "Epson FX-2190; Epson LQ-2090",
+                       "descripcionPedido":  "Cinta Epson S015335 Black FX-2190/LQ-2090",
+                       "stockMinimo":  1,
+                       "stockObjetivo":  3
+                   },
+                   {
+                       "codigo":  "KY-MA4500",
+                       "modelo":  "MA4500",
+                       "marca":  "Kyocera",
+                       "color":  "Negro",
+                       "tipo":  "Toner",
+                       "nombre":  "TONER KYOCERA ECOSYS MA4500",
+                       "impresoras":  "Kyocera ECOSYS MA4500",
+                       "descripcionPedido":  "Toner Cartridge Kyocera ECOSYS MA4500",
+                       "stockMinimo":  1,
+                       "stockObjetivo":  2
+                   }
+               ],
+    "agencias":  [
+                     {
+                         "nombre":  "ALTA VERAPAZ",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "ANTIGUA GUATEMALA",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "CARCHA",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "CENTRAL",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "CHICHICASTENANGO",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "CHIMALTENANGO",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "CHISEC",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "COBAN",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "FRAY BARTOLOME",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "HUEHUETENANGO",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "JACALTENANGO",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "MALACATAN",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "MONTUFAR",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "PATZUN",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "PIALE",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "PLAZA MAGDALENA",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "QUETZALTENANGO (XELA)",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "QUICHE",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "SAN CRISTOBAL",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "SAN JUAN SACATEPEQUEZ",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "SAN LUCAS SACATEPEQUEZ",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "SAN MARCOS",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "SOLOLA",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "SOLOMA",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "TACTIC",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "TECPAN",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "TOTONICAPAN",
+                         "region":  null
+                     },
+                     {
+                         "nombre":  "YEPOCAPA",
+                         "region":  null
+                     }
+                 ],
+    "movimientos":  [
+                        {
+                            "fecha":  "2026-09-10",
+                            "tipo":  "Salida",
+                            "codigo":  "W2302A",
+                            "cantidad":  1,
+                            "agencia":  "PIALE",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 3: TONER 230A (COLORES: CYAN, MAGENTA, NEGRO, AMARILLO)"
+                        },
+                        {
+                            "fecha":  "2026-09-10",
+                            "tipo":  "Salida",
+                            "codigo":  "W2303A",
+                            "cantidad":  1,
+                            "agencia":  "PIALE",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 3: TONER 230A (COLORES: CYAN, MAGENTA, NEGRO, AMARILLO)"
+                        },
+                        {
+                            "fecha":  "2026-09-10",
+                            "tipo":  "Salida",
+                            "codigo":  "W2301A",
+                            "cantidad":  1,
+                            "agencia":  "PIALE",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 3: TONER 230A (COLORES: CYAN, MAGENTA, NEGRO, AMARILLO)"
+                        },
+                        {
+                            "fecha":  "2026-09-10",
+                            "tipo":  "Salida",
+                            "codigo":  "S015337",
+                            "cantidad":  1,
+                            "agencia":  "QUICHE",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 2: CINTA EPSON LQ-590"
+                        },
+                        {
+                            "fecha":  "2026-09-10",
+                            "tipo":  "Salida",
+                            "codigo":  "W2300A",
+                            "cantidad":  1,
+                            "agencia":  "PIALE",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 3: TONER 230A (COLORES: CYAN, MAGENTA, NEGRO, AMARILLO)"
+                        },
+                        {
+                            "fecha":  "2026-09-11",
+                            "tipo":  "Entrada",
+                            "codigo":  "W2302A",
+                            "cantidad":  10,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 13: CARTUCHO AMARILLO HP 4303 (W2303A)"
+                        },
+                        {
+                            "fecha":  "2026-09-11",
+                            "tipo":  "Entrada",
+                            "codigo":  "W2301A",
+                            "cantidad":  10,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 12: CARTUCHO CYAN HP 4303 (W2301A)"
+                        },
+                        {
+                            "fecha":  "2026-09-11",
+                            "tipo":  "Entrada",
+                            "codigo":  "W2300A",
+                            "cantidad":  10,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 11: CARTUCHO NEGRO HP 4303(W2301A)"
+                        },
+                        {
+                            "fecha":  "2026-09-11",
+                            "tipo":  "Entrada",
+                            "codigo":  "W2303A",
+                            "cantidad":  10,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 14: CARTUCHO MAGENTA HP4303 (W2303A)"
+                        },
+                        {
+                            "fecha":  "2026-09-11",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "SOLOMA",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 17: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-09-11",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "PATZUN",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 16: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-09-11",
+                            "tipo":  "Salida",
+                            "codigo":  "CF258A",
+                            "cantidad":  1,
+                            "agencia":  "QUICHE",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 18: CARTUCHO NEGRO HP M404 (CF258A)"
+                        },
+                        {
+                            "fecha":  "2026-09-11",
+                            "tipo":  "Entrada",
+                            "codigo":  "W2133A",
+                            "cantidad":  5,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 7: CARTUCHO MAGENTA HP 5800 (W2133A)"
+                        },
+                        {
+                            "fecha":  "2026-09-11",
+                            "tipo":  "Entrada",
+                            "codigo":  "KY-MA4500",
+                            "cantidad":  1,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 4: TONER CARTRIDGE KYOCERA ECOSYS-MA 4500"
+                        },
+                        {
+                            "fecha":  "2026-09-11",
+                            "tipo":  "Entrada",
+                            "codigo":  "CF502A",
+                            "cantidad":  5,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 10: CARTUCHO AMARILLO HP 254 (CF502A)"
+                        },
+                        {
+                            "fecha":  "2026-09-11",
+                            "tipo":  "Entrada",
+                            "codigo":  "CF500A",
+                            "cantidad":  5,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 9: CARTUCHO NEGRO HP 254 (CF50A)"
+                        },
+                        {
+                            "fecha":  "2026-09-11",
+                            "tipo":  "Entrada",
+                            "codigo":  "W1510A",
+                            "cantidad":  10,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 15: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-09-11",
+                            "tipo":  "Entrada",
+                            "codigo":  "W2132A",
+                            "cantidad":  5,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 6: CARTUCHO AMARILLO HP 5800 (W2132A)"
+                        },
+                        {
+                            "fecha":  "2026-09-11",
+                            "tipo":  "Entrada",
+                            "codigo":  "W2131A",
+                            "cantidad":  5,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 8: CARTUCHO CYAN HP 5800 (W2131A)"
+                        },
+                        {
+                            "fecha":  "2026-09-11",
+                            "tipo":  "Entrada",
+                            "codigo":  "W2130A",
+                            "cantidad":  5,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 5: CARTUCHO NEGRO HP 5800 (W2130A)"
+                        },
+                        {
+                            "fecha":  "2026-09-14",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "SOLOMA",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 19: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-09-14",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "SOLOMA",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 19: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-09-14",
+                            "tipo":  "Salida",
+                            "codigo":  "CF226A",
+                            "cantidad":  1,
+                            "agencia":  "SAN LUCAS SACATEPEQUEZ",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 20: CARTUCHO NEGRO HP M402 (CF226)"
+                        },
+                        {
+                            "fecha":  "2026-09-17",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "SAN JUAN SACATEPEQUEZ",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 26: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-09-17",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "PLAZA MAGDALENA",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 24: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-09-17",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "YEPOCAPA",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 29: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-09-17",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "TACTIC",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 23: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-09-17",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "PATZUN",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 27: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-09-17",
+                            "tipo":  "Salida",
+                            "codigo":  "CF258A",
+                            "cantidad":  1,
+                            "agencia":  "CHIMALTENANGO",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 28: CARTUCHO NEGRO HP M404 (CF258A)"
+                        },
+                        {
+                            "fecha":  "2026-09-17",
+                            "tipo":  "Salida",
+                            "codigo":  "CF226A",
+                            "cantidad":  1,
+                            "agencia":  "JACALTENANGO",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 30: CARTUCHO NEGRO HP M402 (CF226)"
+                        },
+                        {
+                            "fecha":  "2026-09-17",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "ALTA VERAPAZ",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 25: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-09-17",
+                            "tipo":  "Salida",
+                            "codigo":  "CF258A",
+                            "cantidad":  1,
+                            "agencia":  "QUICHE",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 22: CARTUCHO NEGRO HP M404 (CF258A)"
+                        },
+                        {
+                            "fecha":  "2026-09-18",
+                            "tipo":  "Salida",
+                            "codigo":  "W2131A",
+                            "cantidad":  1,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 31: CARTUCHO CYAN HP 5700, 6700 (W213A)"
+                        },
+                        {
+                            "fecha":  "2026-09-24",
+                            "tipo":  "Salida",
+                            "codigo":  "W2132A",
+                            "cantidad":  1,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 33: CARTUCHO AMARILLOS HP 5700, 6700 (W213A)"
+                        },
+                        {
+                            "fecha":  "2026-09-24",
+                            "tipo":  "Salida",
+                            "codigo":  "W2130A",
+                            "cantidad":  1,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 34: CARTUCHO NEGROS HP 5700, 6700 (W213A)"
+                        },
+                        {
+                            "fecha":  "2026-09-24",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "CHICHICASTENANGO",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 32: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-09-25",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "QUETZALTENANGO (XELA)",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER SEPTIEMBRE 26.xlsx fila 35: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-10-05",
+                            "tipo":  "Salida",
+                            "codigo":  "W2130A",
+                            "cantidad":  1,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 3: CARTUCHO NEGROS HP 5700, 6700 (W213A)"
+                        },
+                        {
+                            "fecha":  "2026-10-07",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "QUETZALTENANGO (XELA)",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 4: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-10-08",
+                            "tipo":  "Salida",
+                            "codigo":  "W2131A",
+                            "cantidad":  1,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 7: CARTUCHO CIAN HP 5700, 6700 (W213A)"
+                        },
+                        {
+                            "fecha":  "2026-10-08",
+                            "tipo":  "Salida",
+                            "codigo":  "CF503A",
+                            "cantidad":  1,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 5: CARTUCHO MAGENTA  HP M254 (202A)"
+                        },
+                        {
+                            "fecha":  "2026-10-08",
+                            "tipo":  "Salida",
+                            "codigo":  "CF502A",
+                            "cantidad":  1,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 6: CARTUCHO YELLOW  HP M254 (202A)"
+                        },
+                        {
+                            "fecha":  "2026-10-13",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "SAN MARCOS",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 8: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-10-13",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "SAN MARCOS",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 8: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-10-14",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "CHIMALTENANGO",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 10: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-10-15",
+                            "tipo":  "Salida",
+                            "codigo":  "CF258A",
+                            "cantidad":  1,
+                            "agencia":  "CHIMALTENANGO",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 11: CARTUCHO NEGRO HP M404 (CF258A)"
+                        },
+                        {
+                            "fecha":  "2026-10-21",
+                            "tipo":  "Salida",
+                            "codigo":  "W2301A",
+                            "cantidad":  1,
+                            "agencia":  "PIALE",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 17: CARTUCHO CYAN HP 4303 (W2303A)"
+                        },
+                        {
+                            "fecha":  "2026-10-21",
+                            "tipo":  "Salida",
+                            "codigo":  "W2302A",
+                            "cantidad":  1,
+                            "agencia":  "PIALE",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 15: CARTUCHO AMARILLO HP 4303 (W2303A)"
+                        },
+                        {
+                            "fecha":  "2026-10-21",
+                            "tipo":  "Salida",
+                            "codigo":  "W2303A",
+                            "cantidad":  1,
+                            "agencia":  "PIALE",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 18: CARTUCHO MAGENTA HP 4303 (W2303A)"
+                        },
+                        {
+                            "fecha":  "2026-10-21",
+                            "tipo":  "Salida",
+                            "codigo":  "W2300A",
+                            "cantidad":  1,
+                            "agencia":  "PIALE",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 16: CARTUCHO NEGRO HP 4303 (W2303A)"
+                        },
+                        {
+                            "fecha":  "2026-10-21",
+                            "tipo":  "Salida",
+                            "codigo":  "CF500A",
+                            "cantidad":  1,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 14: CARTUCHO NEGRO  HP M254 (202A)"
+                        },
+                        {
+                            "fecha":  "2026-10-21",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "SAN JUAN SACATEPEQUEZ",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 13: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-10-21",
+                            "tipo":  "Salida",
+                            "codigo":  "W2133A",
+                            "cantidad":  1,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 12: CARTUCHO MAGENTA HP 5700, 6700 (W213A)"
+                        },
+                        {
+                            "fecha":  "2026-10-22",
+                            "tipo":  "Salida",
+                            "codigo":  "W2131A",
+                            "cantidad":  1,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 19: CARTUCHO CYAN HP 5700, 6700 (W213A)"
+                        },
+                        {
+                            "fecha":  "2026-10-26",
+                            "tipo":  "Salida",
+                            "codigo":  "S015337",
+                            "cantidad":  1,
+                            "agencia":  "ALTA VERAPAZ",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 20: EPSON  LQ-590 II"
+                        },
+                        {
+                            "fecha":  "2026-10-27",
+                            "tipo":  "Salida",
+                            "codigo":  "W2130A",
+                            "cantidad":  1,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 22: CARTUCHO NEGROS HP 5700, 6700 (W213A)"
+                        },
+                        {
+                            "fecha":  "2026-10-27",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "HUEHUETENANGO",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 23: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-10-27",
+                            "tipo":  "Salida",
+                            "codigo":  "CF258A",
+                            "cantidad":  1,
+                            "agencia":  "CHIMALTENANGO",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 21: CARTUCHO NEGRO HP M404 (CF258A)"
+                        },
+                        {
+                            "fecha":  "2026-10-28",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "HUEHUETENANGO",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 24: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-10-29",
+                            "tipo":  "Salida",
+                            "codigo":  "W2132A",
+                            "cantidad":  1,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 25: CARTUCHO AMARILLO HP 5700, 6700 (W213A)"
+                        },
+                        {
+                            "fecha":  "2026-10-29",
+                            "tipo":  "Salida",
+                            "codigo":  "W2131A",
+                            "cantidad":  1,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 26: CARTUCHO CYAN HP 5700, 6700 (W213A)"
+                        },
+                        {
+                            "fecha":  "2026-10-30",
+                            "tipo":  "Salida",
+                            "codigo":  "CF501A",
+                            "cantidad":  1,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 27: CARTUCHO CYAN  HP M254 (202A)"
+                        },
+                        {
+                            "fecha":  "2026-11-02",
+                            "tipo":  "Salida",
+                            "codigo":  "CF258A",
+                            "cantidad":  1,
+                            "agencia":  "HUEHUETENANGO",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 28: CARTUCHO NEGRO HP M404 (CF258A)"
+                        },
+                        {
+                            "fecha":  "2026-11-03",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  2,
+                            "agencia":  "SOLOLA",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL TONER OCTUBRE.xlsx fila 29: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-17",
+                            "tipo":  "Salida",
+                            "codigo":  "CF500A",
+                            "cantidad":  1,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 2: CARTUCHO BLACK HP M254 (202A)"
+                        },
+                        {
+                            "fecha":  "2026-11-19",
+                            "tipo":  "Salida",
+                            "codigo":  "W2131A",
+                            "cantidad":  1,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 3: CARTUCHO CYAN HP 5800 (W2131A)"
+                        },
+                        {
+                            "fecha":  "2026-11-20",
+                            "tipo":  "Entrada",
+                            "codigo":  "W2131A",
+                            "cantidad":  5,
+                            "agencia":  "CENTRAL",
+                            "referencia":  "Pedido noviembre 2026",
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 4: CARTUCHO CYAN HP 5700, 6700 (W213A)"
+                        },
+                        {
+                            "fecha":  "2026-11-20",
+                            "tipo":  "Entrada",
+                            "codigo":  "W2132A",
+                            "cantidad":  5,
+                            "agencia":  "CENTRAL",
+                            "referencia":  "Pedido noviembre 2026",
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 6: CARTUCHO AMARILLO HP 5700, 6700 (W213A)"
+                        },
+                        {
+                            "fecha":  "2026-11-20",
+                            "tipo":  "Entrada",
+                            "codigo":  "W2133A",
+                            "cantidad":  5,
+                            "agencia":  "CENTRAL",
+                            "referencia":  "Pedido noviembre 2026",
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 7: CARTUCHO MAGENTA HP 5700, 6700 (W213A)"
+                        },
+                        {
+                            "fecha":  "2026-11-20",
+                            "tipo":  "Entrada",
+                            "codigo":  "W2130A",
+                            "cantidad":  5,
+                            "agencia":  "CENTRAL",
+                            "referencia":  "Pedido noviembre 2026",
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 5: CARTUCHO NEGRO HP 5700, 6700 (W213A)"
+                        },
+                        {
+                            "fecha":  "2026-11-20",
+                            "tipo":  "Entrada",
+                            "codigo":  "CF258A",
+                            "cantidad":  20,
+                            "agencia":  "CENTRAL",
+                            "referencia":  "Pedido noviembre 2026",
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 9: CARTUCHO NEGRO HP M404 (CF258A)"
+                        },
+                        {
+                            "fecha":  "2026-11-20",
+                            "tipo":  "Entrada",
+                            "codigo":  "S015337",
+                            "cantidad":  15,
+                            "agencia":  "CENTRAL",
+                            "referencia":  "Pedido noviembre 2026",
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 10: CINTA EPSON SO15337 BLACK LQ-590"
+                        },
+                        {
+                            "fecha":  "2026-11-20",
+                            "tipo":  "Entrada",
+                            "codigo":  "W1510A",
+                            "cantidad":  40,
+                            "agencia":  "CENTRAL",
+                            "referencia":  "Pedido noviembre 2026",
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 8: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "SAN CRISTOBAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 24: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "SAN MARCOS",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 12: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "QUICHE",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 28: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "MONTUFAR",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 29: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "PLAZA MAGDALENA",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 21: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  2,
+                            "agencia":  "CHIMALTENANGO",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 15: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  2,
+                            "agencia":  "PATZUN",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 16: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "YEPOCAPA",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 18: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "TACTIC",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 20: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "TECPAN",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 17: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "ANTIGUA GUATEMALA",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 30: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "CARCHA",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 23: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "ALTA VERAPAZ",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 19: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "CF226A",
+                            "cantidad":  2,
+                            "agencia":  "TOTONICAPAN",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 14: CARTUCHO NEGRO HP 26A (CF226A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "CF502A",
+                            "cantidad":  1,
+                            "agencia":  "CENTRAL",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 31: CARTUCHO AMARILLO HP M254 (202A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "FRAY BARTOLOME",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 26: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "MALACATAN",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 13: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "COBAN",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 25: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "CHICHICASTENANGO",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 27: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-23",
+                            "tipo":  "Salida",
+                            "codigo":  "W1510A",
+                            "cantidad":  1,
+                            "agencia":  "CHISEC",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 22: CARTUCHO NEGRO HP 4003 (W1510A)"
+                        },
+                        {
+                            "fecha":  "2026-11-24",
+                            "tipo":  "Salida",
+                            "codigo":  "CF258A",
+                            "cantidad":  4,
+                            "agencia":  "ALTA VERAPAZ",
+                            "referencia":  null,
+                            "observacion":  null,
+                            "origen":  "CONTROL DE TONER NOVIEMBRE 26.xlsx fila 32: CARTUCHO NEGRO HP M404 (CF258A)"
+                        }
+                    ],
+    "conteo":  {
+                   "fecha":  "2026-11-25",
+                   "observacion":  "Conteo físico del 25/11/2026 (stock inicial, importado de inventario-toners-2026-11-25.xlsx)",
+                   "detalles":  [
+                                    {
+                                        "codigo":  "CF280A",
+                                        "cantidad":  16,
+                                        "provisional":  false,
+                                        "pendiente":  false,
+                                        "nota":  null
+                                    },
+                                    {
+                                        "codigo":  "S015335",
+                                        "cantidad":  2,
+                                        "provisional":  false,
+                                        "pendiente":  false,
+                                        "nota":  null
+                                    },
+                                    {
+                                        "codigo":  "S015337",
+                                        "cantidad":  17,
+                                        "provisional":  false,
+                                        "pendiente":  false,
+                                        "nota":  null
+                                    },
+                                    {
+                                        "codigo":  "W2133A",
+                                        "cantidad":  10,
+                                        "provisional":  false,
+                                        "pendiente":  false,
+                                        "nota":  null
+                                    },
+                                    {
+                                        "codigo":  "CF226A",
+                                        "cantidad":  9,
+                                        "provisional":  false,
+                                        "pendiente":  false,
+                                        "nota":  null
+                                    },
+                                    {
+                                        "codigo":  "CF500A",
+                                        "cantidad":  6,
+                                        "provisional":  false,
+                                        "pendiente":  false,
+                                        "nota":  null
+                                    },
+                                    {
+                                        "codigo":  "CF501A",
+                                        "cantidad":  5,
+                                        "provisional":  false,
+                                        "pendiente":  false,
+                                        "nota":  null
+                                    },
+                                    {
+                                        "codigo":  "CF502A",
+                                        "cantidad":  10,
+                                        "provisional":  false,
+                                        "pendiente":  false,
+                                        "nota":  null
+                                    },
+                                    {
+                                        "codigo":  "CF503A",
+                                        "cantidad":  6,
+                                        "provisional":  false,
+                                        "pendiente":  false,
+                                        "nota":  null
+                                    },
+                                    {
+                                        "codigo":  "W2130A",
+                                        "cantidad":  5,
+                                        "provisional":  false,
+                                        "pendiente":  false,
+                                        "nota":  null
+                                    },
+                                    {
+                                        "codigo":  "W2131A",
+                                        "cantidad":  5,
+                                        "provisional":  false,
+                                        "pendiente":  false,
+                                        "nota":  null
+                                    },
+                                    {
+                                        "codigo":  "W2132A",
+                                        "cantidad":  9,
+                                        "provisional":  false,
+                                        "pendiente":  false,
+                                        "nota":  null
+                                    },
+                                    {
+                                        "codigo":  "W2300A",
+                                        "cantidad":  12,
+                                        "provisional":  false,
+                                        "pendiente":  false,
+                                        "nota":  null
+                                    },
+                                    {
+                                        "codigo":  "W2301A",
+                                        "cantidad":  11,
+                                        "provisional":  false,
+                                        "pendiente":  false,
+                                        "nota":  null
+                                    },
+                                    {
+                                        "codigo":  "W2302A",
+                                        "cantidad":  12,
+                                        "provisional":  false,
+                                        "pendiente":  false,
+                                        "nota":  null
+                                    },
+                                    {
+                                        "codigo":  "W2303A",
+                                        "cantidad":  12,
+                                        "provisional":  false,
+                                        "pendiente":  false,
+                                        "nota":  null
+                                    },
+                                    {
+                                        "codigo":  "W1510A",
+                                        "cantidad":  20,
+                                        "provisional":  true,
+                                        "pendiente":  false,
+                                        "nota":  "no está en el conteo; = pedido 20/11 − salidas hasta 25/11"
+                                    },
+                                    {
+                                        "codigo":  "CF258A",
+                                        "cantidad":  16,
+                                        "provisional":  true,
+                                        "pendiente":  false,
+                                        "nota":  "no está en el conteo; = pedido 20/11 − salidas hasta 25/11"
+                                    },
+                                    {
+                                        "codigo":  "KY-MA4500",
+                                        "cantidad":  null,
+                                        "provisional":  false,
+                                        "pendiente":  true,
+                                        "nota":  "no está en el conteo"
+                                    }
+                                ]
+               }
+}
