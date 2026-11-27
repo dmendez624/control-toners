@@ -49,7 +49,7 @@ public static class ImportadorSeed
 
     public static async Task<int> EjecutarAsync(IDbContextFactory<AppDbContext> dbf, string rutaSeed, bool confirmado)
     {
-        Console.OutputEncoding = Encoding.UTF8;
+        try { Console.OutputEncoding = Encoding.UTF8; } catch (IOException) { /* sin consola (p. ej. pruebas) */ }
         if (!File.Exists(rutaSeed))
         {
             Console.Error.WriteLine($"No se encontró el archivo de datos: {rutaSeed}");

@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/ControlToner/ControlToner.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ControlToner.Tests/ControlToner.Tests.csproj" />
+  </Folder>
 </Solution>
