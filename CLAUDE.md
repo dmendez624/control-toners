@@ -24,8 +24,29 @@
 - Un commit por cada avance funcional, mensajes claros en español; **push después de cada commit**.
 - **Los Excel nunca se suben** (`*.xlsx`, `*.xls` en .gitignore).
 
+## Cómo se usa / comandos
+- **Abrir la app**: acceso directo "Control de Tóner" del escritorio → `Control de Toner.bat`
+  (inicia SQL Express si está detenido, publica en `publish/` la primera vez, levanta la app minimizada
+  en http://localhost:5171 y abre el navegador; si ya está abierta solo abre el navegador).
+  Tras cambiar código: `"Control de Toner.bat" actualizar` (cierra antes la ventana de la app).
+  Re-crear el acceso directo: `powershell -ExecutionPolicy Bypass -File scripts\crear-acceso-directo.ps1`.
+- Desarrollo: `dotnet run --project src/ControlToner` (perfil http, puerto 5171). La BD se migra sola al iniciar.
+- Nueva migración: `dotnet ef migrations add <Nombre> --project src/ControlToner -o Data/Migrations`.
+- Pruebas: `dotnet test` (usan la BD `ControlToner_Pruebas`, se crea y se borra sola).
+- Re-importar datos iniciales (BORRA TODO): `dotnet run --project src/ControlToner -- --importar` (pide escribir SI).
+
+## Estructura
+- `src/ControlToner/Data`: entidades, `AppDbContext`, migraciones, `Seed/` (seed.json + importador).
+- `src/ControlToner/Services`: Inventario (stock/alertas/consumo), Movimiento, Conteo, Catalogo, Reporte, Pedido.
+  `EventosInventario` (singleton) avisa al menú para refrescar el contador de alertas.
+- `src/ControlToner/Components`: `Layout/` (MainLayout, Tema), `Pages/` (una por pantalla), `Shared/` (PageHeader,
+  Stepper, ColorDot, EstadoPill, diálogos, `Ui` con helpers de formato y descarga).
+- `wwwroot/app.css`: tokens de diseño (claro/oscuro) y ajustes sobre MudBlazor. `wwwroot/js/app.js`: descarga y tema.
+- Se usa `IDbContextFactory` (recomendado en Blazor Server), nunca un DbContext inyectado directo.
+
 ## Modelo de datos (aprobado)
 - `Toner`: Codigo (único, ej. W1510A), Modelo (151A), Marca, Color, Tipo (Tóner/Cartucho/Cinta),
+  **Nombre** (MAYÚSCULAS, el que sale en la columna SUMINISTRO del reporte mensual; añadido al modelo aprobado),
   ImpresorasCompatibles (texto), DescripcionPedido (nombre largo para el pedido), StockMinimo, StockObjetivo, Activo.
 - `Agencia`: Nombre (único, MAYÚSCULAS como en el Excel), Region, Activa. **CENTRAL** es una agencia más.
 - `Movimiento`: Fecha, Tipo (Entrada | Salida | Ajuste), TonerId, Cantidad (Ajuste puede ser negativo),
@@ -39,6 +60,11 @@ Registrar entrada (varias líneas) · Movimientos (historial filtrable) · Conte
 Reporte mensual · Pedido sugerido · Catálogos (Tóner, Agencias).
 
 ## Reglas de negocio
+- **Alerta** cuando stock ≤ StockMinimo (punto de pedido); "Agotado" cuando stock ≤ 0.
+- Consumo promedio = salidas de los últimos 3 meses (ventana móvil desde hoy) / 3.
+- Las salidas pueden dejar el stock negativo (solo se advierte), para no bloquear el registro si el dato está desfasado.
+- Tóner y agencias con movimientos no se borran: se desactivan.
+- Los ajustes solo nacen de un conteo físico; para deshacerlos se elimina el conteo completo.
 - **Pedido sugerido**: para tóner con stock ≤ mínimo, sugerido = `StockObjetivo − stock actual`;
   se muestra el **consumo promedio mensual de los últimos 3 meses** como referencia; la cantidad es editable.
   Exporta `Pedido_Toner_AAAA-MM-DD.xlsx` con columnas **Suministro | Cantidad** (Suministro = DescripcionPedido).
@@ -61,8 +87,14 @@ Reporte mensual · Pedido sugerido · Catálogos (Tóner, Agencias).
   más el color del texto; el código de color escrito en el Excel no es confiable.
 - Filas repetidas entre archivos de meses contiguos: por cada clave (fecha, evento, tóner, cantidad, destino)
   se toma el máximo de apariciones en un archivo, no la suma.
-- **Pendiente**: stock del 25/11 de W1510A, CF258A y Kyocera MA4500 (no aparecen en el conteo;
-  el usuario dará las cantidades). En el seed van con `"pendiente": true` hasta tenerlas.
+- W1510A y CF258A no aparecen en el conteo del 25/11: se cargaron **provisionales** (`"provisional": true`)
+  = pedido del 20/11 (factura: 40 y 20) − salidas hasta el 25/11 → 20 y 16. **Pendiente de confirmar por el usuario.**
+- Kyocera ECOSYS MA4500: sin conteo (`"pendiente": true`, su stock sale del historial = 1) y su código real
+  es desconocido (se usa `KY-MA4500`). **Pendiente.**
+- StockMinimo/StockObjetivo iniciales los propuso Claude (consumo sep–nov y últimos pedidos); se editan en Catálogos.
+- Se conservan 2 salidas idénticas del 13/10 (1 × W1510A a SAN MARCOS, mismo archivo): se asumen reales.
+- Resultado verificado de la importación: 19 tóner, 28 agencias, 94 movimientos (19 entradas, 75 salidas,
+  10/09–24/11/2026), conteo #1 con 18 tóner y 17 ajustes; stock total 184.
 - Los Excel de esta carpeta se borran solo cuando el usuario confirme que los datos cuadran; antes se
   verifica que estén en `..\ARCHIVOS MESES\` (el del inventario no está: copiarlo primero a `..\ARCHIVOS MESES\Noviembre\`).
 
