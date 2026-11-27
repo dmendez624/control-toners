@@ -45,9 +45,12 @@ appsettings.*.local.json
 .env
 .claude/settings.local.json
 
-# Exportes generados por la app y archivos temporales de Office
+# Excel de origen / exportes (NUNCA se suben a git)
+*.xlsx
+*.xls
+*.xlsm
 exports/
-~$*.xlsx
+~$*
 *.tmp
 
 # SO

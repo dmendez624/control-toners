@@ -8,44 +8,69 @@
 - Idioma: toda la UI, los mensajes y los commits van en **español**.
 
 ## Stack (todo gratuito)
-- ASP.NET Core **Blazor Server** (.NET 10)
+- ASP.NET Core **Blazor Server** (.NET 10, SDK 10.0.404 instalado con winget)
 - **SQL Server Express** local: `.\SQLEXPRESS`, autenticación de Windows, BD `ControlToner`
   - Cadena: `Server=.\SQLEXPRESS;Database=ControlToner;Trusted_Connection=True;TrustServerCertificate=True`
-  - **EF Core** con migraciones (code-first)
-- **MudBlazor** para la UI
+  - **EF Core** con migraciones (code-first). `dotnet-ef` como herramienta local (`dotnet tool restore`).
+- **MudBlazor** para la UI (tema personalizado, ver Diseño)
 - **ClosedXML** para exportar a Excel
 
-## Entorno (verificado 2026-11-27)
-- SDK instalado: solo .NET 8.0.424. **Falta instalar el SDK de .NET 10** (hay runtime 10.0.11, pero no ASP.NET Core 10).
-- Servicio `MSSQL$SQLEXPRESS` en ejecución, pero con inicio **Manual**: el .bat de arranque debe
-  comprobarlo/iniciarlo (o cambiarlo a Automático con permisos de admin).
-- `dotnet-ef` no está instalado (usar herramienta local: `dotnet new tool-manifest` + `dotnet tool install dotnet-ef`).
-- Python no está instalado.
+## Entorno
+- Servicio `MSSQL$SQLEXPRESS` con inicio **Manual**: el .bat de arranque lo inicia si está detenido.
+- Python no está instalado; los scripts auxiliares van en PowerShell o C#.
 
 ## Git
-- Un commit por cada avance funcional, mensajes claros en español; push después de cada commit.
-- Remoto: **pendiente** (el usuario aún no ha proporcionado la URL).
+- Remoto: https://github.com/dmendez624/control-toners.git (rama `main`).
+- Un commit por cada avance funcional, mensajes claros en español; **push después de cada commit**.
+- **Los Excel nunca se suben** (`*.xlsx`, `*.xls` en .gitignore).
 
-## Datos de origen (Excel históricos)
-Ubicados fuera del repo, en `..\ARCHIVOS MESES\<Mes>\`:
-- `Junio\INVENTARIO JUNIO\TONER JUNIO 2026 (2).xlsx` — hoja "Solicitud Toner": conteo físico + solicitud
-  (Codigo toner | Modelo impresora | Color | Existencia Actual | Cantidad a Solicitar).
-- `Julio\CONTROL DE TONER JULIO.xlsx` — formato antiguo (modelo, color, impresora, cantidad, fecha de salida).
-- `Septiembre\...\CONTROL DE TONER SEPTIEMBRE 26.xlsx`, `Octubre\CONTROL TONER OCTUBRE.xlsx`,
-  `Noviembre\CONTROL TONER NOVIEMBRE.xlsx`, `Noviembre\CONTROL DE TONER NOVIEMBRE 26.xlsx` —
-  formato vigente "CONTROL DE TONER": **CANTIDAD | EVENTO | SUMINISTRO | FECHA | DESTINO**
-  - EVENTO = `SALIDA` / `ENTRADA`; en entradas DESTINO = `CENTRAL`.
-  - FECHA es fecha serial de Excel.
-  - SUMINISTRO y DESTINO son texto libre, con variantes del mismo artículo/agencia.
-  - Hay filas repetidas entre archivos de meses contiguos.
-- `Octubre\Pedido_Toner.xlsx` — formato de pedido: **Suministro | Cantidad** (descripción larga del artículo).
-- No hay columna de stock en los controles mensuales; el stock solo aparece en el conteo de junio.
+## Modelo de datos (aprobado)
+- `Toner`: Codigo (único, ej. W1510A), Modelo (151A), Marca, Color, Tipo (Tóner/Cartucho/Cinta),
+  ImpresorasCompatibles (texto), DescripcionPedido (nombre largo para el pedido), StockMinimo, StockObjetivo, Activo.
+- `Agencia`: Nombre (único, MAYÚSCULAS como en el Excel), Region, Activa. **CENTRAL** es una agencia más.
+- `Movimiento`: Fecha, Tipo (Entrada | Salida | Ajuste), TonerId, Cantidad (Ajuste puede ser negativo),
+  AgenciaId (obligatoria en Salida), Referencia, Observacion, ConteoId, CreadoEn.
+- `ConteoFisico` + `ConteoDetalle` (StockSistema, StockContado): al aplicarse genera Ajustes por la diferencia.
+- **El stock se calcula siempre** = Σ movimientos (entradas − salidas ± ajustes). No hay columna de stock guardada.
 
-## Decisiones
-_(Se irán registrando aquí conforme se aprueben.)_
+## Pantallas (aprobadas)
+Inicio/Stock actual (alerta bajo mínimo) · Registrar salida (pocos clics, "Guardar y otra") ·
+Registrar entrada (varias líneas) · Movimientos (historial filtrable) · Conteo físico ·
+Reporte mensual · Pedido sugerido · Catálogos (Tóner, Agencias).
 
-## Pendiente de aprobación
-- Modelo de datos y pantallas (propuesta enviada al usuario el 2026-11-27).
-- Normalización del catálogo y de las agencias a partir de los Excel históricos.
-- Cómo fijar el stock inicial (conteo físico nuevo vs. importar el historial).
-- Fórmula del pedido sugerido.
+## Reglas de negocio
+- **Pedido sugerido**: para tóner con stock ≤ mínimo, sugerido = `StockObjetivo − stock actual`;
+  se muestra el **consumo promedio mensual de los últimos 3 meses** como referencia; la cantidad es editable.
+  Exporta `Pedido_Toner_AAAA-MM-DD.xlsx` con columnas **Suministro | Cantidad** (Suministro = DescripcionPedido).
+- **Reporte mensual**: `CONTROL DE TONER <MES> <AA>.xlsx`, hoja con el nombre del mes y columnas
+  **CANTIDAD | EVENTO | SUMINISTRO | FECHA | DESTINO** (entradas con DESTINO = CENTRAL; los ajustes no salen ahí),
+  más hoja **RESUMEN** (stock inicial, entradas, salidas, ajustes, stock final por tóner).
+
+## Importación inicial (seed re-ejecutable)
+- Datos limpios en `src/ControlToner/Data/Seed/seed.json` (generado una sola vez desde los Excel con
+  `scripts/generar-seed.ps1`). La importación **borra y recarga** todo: `dotnet run -- --importar`.
+- Stock inicial = **conteo físico del 25/11/2026** (`inventario-toners-2026-11-25 (1).xlsx`), cargado como
+  `ConteoFisico` + movimientos posteriores al 25/11 (no hay ninguno en el archivo de noviembre).
+- Historial sep–nov 2026 importado solo para consumo histórico (julio no: formato distinto, 2 filas).
+- Unificaciones decididas por el usuario:
+  - HP 5800 = HP 5700/6700 → familia **213A** (W2130A Negro, W2131A Cian, W2132A Amarillo, W2133A Magenta).
+  - 4303 y 4203 → familia **230A** (W2300A–W2303A); lo confirma el conteo del 25/11.
+  - REGIONAL A.V y ALTA VEREPAZ → **ALTA VERAPAZ**; AGENCIA QUICHE → **QUICHE**.
+  - Entradas 2 × 40 W1510A del 20/11/2026 → **duplicado** (se carga una sola).
+- En los movimientos, el tóner se reconoce por la familia (4003, M404, 202A/M254, 213A, 230A, 26A, LQ-590, Kyocera)
+  más el color del texto; el código de color escrito en el Excel no es confiable.
+- Filas repetidas entre archivos de meses contiguos: por cada clave (fecha, evento, tóner, cantidad, destino)
+  se toma el máximo de apariciones en un archivo, no la suma.
+- **Pendiente**: stock del 25/11 de W1510A, CF258A y Kyocera MA4500 (no aparecen en el conteo;
+  el usuario dará las cantidades). En el seed van con `"pendiente": true` hasta tenerlas.
+- Los Excel de esta carpeta se borran solo cuando el usuario confirme que los datos cuadran; antes se
+  verifica que estén en `..\ARCHIVOS MESES\` (el del inventario no está: copiarlo primero a `..\ARCHIVOS MESES\Noviembre\`).
+
+## Diseño
+- Moderno y minimalista, inspirado en iOS: mucho espacio en blanco, esquinas redondeadas, sombras suaves,
+  barra superior/menú con efecto vidrio (`backdrop-filter: blur`).
+- Tipografía Inter / fuente del sistema, jerarquía clara, pocos colores y **un color de acento** (azul iOS).
+- Animaciones rápidas y sutiles: transición entre páginas, botones que responden al clic (escala), listas con
+  fade/slide escalonado, toasts de confirmación. Respetar `prefers-reduced-motion`.
+- Modo claro y oscuro (se recuerda la elección).
+- Tema de MudBlazor personalizado + CSS propio; que **no** se vea como Material por defecto.
