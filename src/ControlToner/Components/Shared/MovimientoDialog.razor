@@ -1,0 +1,95 @@
+@inject MovimientoService Movimientos
+
+<MudDialog>
+    <TitleContent>Editar @Ui.NombreTipo(Movimiento.Tipo).ToLower()</TitleContent>
+    <DialogContent>
+        <div class="grid grid-2">
+            <div class="field">
+                <span class="field-label">Fecha</span>
+                <MudDatePicker @bind-Date="_fecha" DateFormat="dd/MM/yyyy" Culture="Ui.Es" Variant="Variant.Outlined" Margin="Margin.Dense" AutoClose="true" FirstDayOfWeek="DayOfWeek.Monday" />
+            </div>
+            <div class="field" style="margin-top:0">
+                <span class="field-label">Cantidad</span>
+                <Stepper @bind-Valor="_cantidad" />
+            </div>
+        </div>
+        <div class="field">
+            <span class="field-label">Tóner</span>
+            <MudSelect T="int" @bind-Value="_tonerId" Variant="Variant.Outlined" Margin="Margin.Dense" AnchorOrigin="Origin.BottomCenter">
+                @foreach (var t in Toners)
+                {
+                    <MudSelectItem Value="t.Id">@t.Codigo · @t.Nombre</MudSelectItem>
+                }
+            </MudSelect>
+        </div>
+        <div class="field">
+            <span class="field-label">@(Movimiento.Tipo == TipoMovimiento.Salida ? "Agencia" : "Destino")</span>
+            <MudSelect T="int?" @bind-Value="_agenciaId" Variant="Variant.Outlined" Margin="Margin.Dense" AnchorOrigin="Origin.BottomCenter">
+                @foreach (var a in Agencias)
+                {
+                    <MudSelectItem T="int?" Value="a.Id">@a.Nombre</MudSelectItem>
+                }
+            </MudSelect>
+        </div>
+        <div class="field">
+            <span class="field-label">Referencia</span>
+            <MudTextField T="string" @bind-Value="_referencia" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        </div>
+        <div class="field">
+            <span class="field-label">Observación</span>
+            <MudTextField T="string" @bind-Value="_observacion" Variant="Variant.Outlined" Margin="Margin.Dense" Lines="2" />
+        </div>
+        @if (_error is not null)
+        {
+            <div class="field-hint warn" style="margin-top:12px">@_error</div>
+        }
+    </DialogContent>
+    <DialogActions>
+        <button class="btn btn-gray" @onclick="() => Dialogo.Cancel()">Cancelar</button>
+        <button class="btn btn-primary" @onclick="GuardarAsync" disabled="@_guardando">Guardar cambios</button>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialogo { get; set; } = null!;
+    [Parameter] public Movimiento Movimiento { get; set; } = null!;
+    [Parameter] public List<Toner> Toners { get; set; } = [];
+    [Parameter] public List<Agencia> Agencias { get; set; } = [];
+
+    private DateTime? _fecha;
+    private int _cantidad;
+    private int _tonerId;
+    private int? _agenciaId;
+    private string? _referencia;
+    private string? _observacion;
+    private string? _error;
+    private bool _guardando;
+
+    protected override void OnInitialized()
+    {
+        _fecha = Movimiento.Fecha.ToDateTime(TimeOnly.MinValue);
+        _cantidad = Movimiento.Cantidad;
+        _tonerId = Movimiento.TonerId;
+        _agenciaId = Movimiento.AgenciaId;
+        _referencia = Movimiento.Referencia;
+        _observacion = Movimiento.Observacion;
+    }
+
+    private async Task GuardarAsync()
+    {
+        _guardando = true;
+        try
+        {
+            await Movimientos.ActualizarAsync(Movimiento.Id, DateOnly.FromDateTime(_fecha ?? DateTime.Today), _tonerId, _agenciaId, _cantidad, _referencia, _observacion);
+            Dialogo.Close(DialogResult.Ok(true));
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _guardando = false;
+        }
+    }
+}

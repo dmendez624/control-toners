@@ -1,0 +1,112 @@
+@page "/pedido"
+@inject PedidoService Pedidos
+@inject IJSRuntime JS
+@inject ISnackbar Snackbar
+
+<PageHeader Titulo="Pedido sugerido" Subtitulo="Para cada tóner en o bajo el mínimo: stock objetivo − stock actual. Puedes cambiar cualquier cantidad.">
+    <button class="btn btn-gray" @onclick="Restablecer" disabled="@(_lineas is null)">Restablecer</button>
+    <button class="btn btn-primary" @onclick="ExportarAsync" disabled="@(_lineas is null || Total == 0 || _exportando)">
+        @if (_exportando) { <span class="spin"></span> } else { <MudIcon Icon="@Icons.Material.Rounded.Download" /> }
+        Exportar a Excel
+    </button>
+</PageHeader>
+
+@if (_lineas is null)
+{
+    <div class="card"><MudSkeleton Height="320px" SkeletonType="SkeletonType.Rectangle" /></div>
+}
+else
+{
+    <div class="grid grid-3 stagger">
+        <div class="stat" style="--i:0"><span class="stat-label">Tóner a pedir</span><span class="stat-value">@_lineas.Count(l => l.Cantidad > 0)</span><span class="stat-hint">@_lineas.Count(l => l.Item.RequierePedido) en o bajo el mínimo</span></div>
+        <div class="stat" style="--i:1"><span class="stat-label">Unidades</span><span class="stat-value">@Total</span><span class="stat-hint">sugerido: @_lineas.Sum(l => l.Sugerida)</span></div>
+        <div class="stat" style="--i:2"><span class="stat-label">Archivo</span><span class="stat-value" style="font-size:17px;padding:8px 0 5px">@PedidoService.NombreArchivo(Ui.Hoy)</span><span class="stat-hint">columnas Suministro y Cantidad</span></div>
+    </div>
+
+    <div style="margin:28px 0 14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <div class="segmented" style="min-width:320px">
+            <button class="@(!_todos ? "activo" : "")" @onclick="() => _todos = false">Para pedir</button>
+            <button class="@(_todos ? "activo" : "")" @onclick="() => _todos = true">Todos los tóner</button>
+        </div>
+        <span class="muted small">Consumo = promedio mensual de salidas de los últimos @InventarioService.MesesConsumo meses.</span>
+    </div>
+
+    var visibles = _lineas.Where(l => _todos || l.Item.RequierePedido || l.Cantidad > 0).ToList();
+    <div class="card card-flat tabla-scroll">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Suministro</th>
+                    <th class="r">Stock</th>
+                    <th class="r">Mín.</th>
+                    <th class="r">Objetivo</th>
+                    <th class="r">Consumo / mes</th>
+                    <th class="r">Sugerido</th>
+                    <th class="c">Cantidad a pedir</th>
+                </tr>
+            </thead>
+            <tbody class="stagger">
+                @if (visibles.Count == 0)
+                {
+                    <tr><td colspan="7" class="list-empty">Ningún tóner está en el mínimo. Cambia a «Todos los tóner» para pedir algo de todas formas.</td></tr>
+                }
+                @for (var n = 0; n < visibles.Count; n++)
+                {
+                    var l = visibles[n];
+                    var i = l.Item;
+                    <tr style="--i:@n" @key="i.Toner.Id">
+                        <td>
+                            <div style="display:flex;align-items:center;gap:10px">
+                                <ColorDot Color="i.Toner.Color" Pequeno="true" />
+                                <div>
+                                    <div>@i.Toner.DescripcionPedido</div>
+                                    <div class="small"><EstadoPill Estado="i.Estado" /></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="r stock-num @(i.Estado == EstadoStock.Agotado ? "agotado" : i.Estado == EstadoStock.Bajo ? "bajo" : "")" style="font-size:17px">@i.Stock</td>
+                        <td class="r muted">@i.Toner.StockMinimo</td>
+                        <td class="r muted">@i.Toner.StockObjetivo</td>
+                        <td class="r">@i.ConsumoMensual.ToString("0.#")</td>
+                        <td class="r muted">@l.Sugerida</td>
+                        <td class="c"><Stepper @bind-Valor="l.Cantidad" Minimo="0" Pequeno="true" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private List<LineaPedido>? _lineas;
+    private bool _todos;
+    private bool _exportando;
+
+    private int Total => _lineas?.Sum(l => l.Cantidad) ?? 0;
+
+    protected override async Task OnInitializedAsync() => _lineas = await Pedidos.SugerirAsync();
+
+    private void Restablecer()
+    {
+        foreach (var l in _lineas!) l.Cantidad = l.Sugerida;
+    }
+
+    private async Task ExportarAsync()
+    {
+        _exportando = true;
+        try
+        {
+            var nombre = PedidoService.NombreArchivo(Ui.Hoy);
+            await JS.DescargarAsync(nombre, Pedidos.ExportarExcel(_lineas!));
+            Snackbar.Add($"Descargado · {nombre}", Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _exportando = false;
+        }
+    }
+}

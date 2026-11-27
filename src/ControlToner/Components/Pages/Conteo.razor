@@ -1,0 +1,194 @@
+@page "/conteo"
+@inject InventarioService Inventario
+@inject ConteoService Conteos
+@inject IDialogService Dialogos
+@inject ISnackbar Snackbar
+
+<PageHeader Titulo="Conteo físico" Subtitulo="Escribe lo que contaste en bodega. Las diferencias se registran como ajustes y el stock queda igual al conteo." />
+
+@if (_stock is null)
+{
+    <div class="card"><MudSkeleton Height="320px" SkeletonType="SkeletonType.Rectangle" /></div>
+}
+else
+{
+    <div class="card aparece" style="margin-bottom:16px">
+        <div class="filtros" style="margin-bottom:0">
+            <div class="field">
+                <span class="field-label">Fecha del conteo</span>
+                <MudDatePicker @bind-Date="_fecha" DateFormat="dd/MM/yyyy" Culture="Ui.Es" Variant="Variant.Outlined" Margin="Margin.Dense" MaxDate="DateTime.Today" AutoClose="true" FirstDayOfWeek="DayOfWeek.Monday" />
+            </div>
+            <div class="field" style="flex:1;min-width:260px">
+                <span class="field-label">Observación</span>
+                <MudTextField T="string" @bind-Value="_observacion" Placeholder="Ej. Conteo de fin de mes" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            </div>
+            <button class="btn btn-gray" @onclick="CopiarSistema" title="Llena cada casilla con el stock del sistema; luego solo corriges lo distinto">Copiar stock del sistema</button>
+            <button class="btn btn-plain" @onclick="Limpiar">Limpiar</button>
+        </div>
+    </div>
+
+    <div class="card card-flat tabla-scroll">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Tóner</th>
+                    <th class="r">Sistema</th>
+                    <th class="c">Contado</th>
+                    <th class="r">Diferencia</th>
+                </tr>
+            </thead>
+            <tbody class="stagger">
+                @for (var n = 0; n < _stock.Count; n++)
+                {
+                    var s = _stock[n];
+                    _contado.TryGetValue(s.Toner.Id, out var c);
+                    <tr style="--i:@n">
+                        <td>
+                            <div style="display:flex;align-items:center;gap:10px">
+                                <ColorDot Color="s.Toner.Color" Pequeno="true" />
+                                <div>
+                                    <div>@s.Toner.Nombre</div>
+                                    <div class="muted small mono">@s.Toner.Codigo</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="r num">@s.Stock</td>
+                        <td class="c">
+                            <input class="input-num" type="number" min="0" inputmode="numeric" placeholder="—"
+                                   value="@(c?.ToString())" @onchange="e => Fijar(s.Toner.Id, e.Value?.ToString())" />
+                        </td>
+                        <td class="r">
+                            @if (c is { } v)
+                            {
+                                var dif = v - s.Stock;
+                                <span class="@(dif > 0 ? "pos" : dif < 0 ? "neg" : "muted")">@(dif > 0 ? "+" : dif < 0 ? "−" : "")@(dif == 0 ? "0" : Math.Abs(dif).ToString())</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    var contados = _contado.Count(kv => kv.Value is not null);
+    var diferencias = _stock.Count(s => _contado.TryGetValue(s.Toner.Id, out var v) && v is not null && v != s.Stock);
+    <div class="actions" style="justify-content:flex-end">
+        <span class="muted" style="align-self:center;flex:1">@contados de @_stock.Count tóner contados · @diferencias con diferencia. Los que dejes en blanco no se tocan.</span>
+        <button class="btn btn-primary btn-lg" style="flex:0" disabled="@(contados == 0 || _guardando)" @onclick="AplicarAsync">
+            @if (_guardando) { <span class="spin"></span> } else { <MudIcon Icon="@Icons.Material.Rounded.FactCheck" /> }
+            Aplicar conteo
+        </button>
+    </div>
+
+    <div class="section-title"><span>Conteos anteriores</span></div>
+    <div class="list stagger">
+        @if (_historial.Count == 0)
+        {
+            <div class="list-empty">Todavía no hay conteos.</div>
+        }
+        @for (var n = 0; n < _historial.Count; n++)
+        {
+            var h = _historial[n];
+            var abierto = _abierto == h.Id;
+            <div style="--i:@n">
+                <div class="list-row clickable" @onclick="() => _abierto = abierto ? 0 : h.Id">
+                    <MudIcon Icon="@(abierto ? Icons.Material.Rounded.ExpandLess : Icons.Material.Rounded.ExpandMore)" Style="color:var(--text-3)" />
+                    <div class="list-main">
+                        <div class="list-title">Conteo del @Ui.Fecha(h.Fecha)</div>
+                        <div class="list-sub">@h.Detalles.Count tóner · @h.Detalles.Count(d => d.Diferencia != 0) con diferencia@(h.Observacion is null ? "" : " · " + h.Observacion)</div>
+                    </div>
+                    <div class="list-end num">@h.Detalles.Sum(d => d.StockContado) u.</div>
+                    <button class="icon-btn" style="color:var(--red)" title="Eliminar conteo y sus ajustes" @onclick="() => EliminarAsync(h)" @onclick:stopPropagation="true">
+                        <MudIcon Icon="@Icons.Material.Rounded.Delete" Size="Size.Small" />
+                    </button>
+                </div>
+                @if (abierto)
+                {
+                    <div class="aparece" style="padding:0 18px 14px 50px">
+                        <table class="tabla">
+                            <thead><tr><th>Tóner</th><th class="r">Sistema</th><th class="r">Contado</th><th class="r">Ajuste</th></tr></thead>
+                            <tbody>
+                                @foreach (var d in h.Detalles.OrderBy(d => d.Toner.Codigo))
+                                {
+                                    <tr>
+                                        <td><span class="mono">@d.Toner.Codigo</span> <span class="muted small">@d.Toner.Nombre</span></td>
+                                        <td class="r">@d.StockSistema</td>
+                                        <td class="r">@d.StockContado</td>
+                                        <td class="r @(d.Diferencia > 0 ? "pos" : d.Diferencia < 0 ? "neg" : "muted")">@d.Diferencia.ToString("+0;−0;0")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<StockItem>? _stock;
+    private Dictionary<int, int?> _contado = [];
+    private List<ConteoFisico> _historial = [];
+    private DateTime? _fecha = DateTime.Today;
+    private string? _observacion;
+    private bool _guardando;
+    private int _abierto;
+
+    protected override async Task OnInitializedAsync() => await CargarAsync();
+
+    private async Task CargarAsync()
+    {
+        _stock = await Inventario.ObtenerStockAsync();
+        _historial = await Conteos.ListarAsync();
+    }
+
+    private void Fijar(int tonerId, string? valor) =>
+        _contado[tonerId] = int.TryParse(valor, out var v) && v >= 0 ? v : null;
+
+    private void CopiarSistema()
+    {
+        foreach (var s in _stock!) _contado[s.Toner.Id] = Math.Max(0, s.Stock);
+    }
+
+    private void Limpiar() => _contado.Clear();
+
+    private async Task AplicarAsync()
+    {
+        var datos = _contado.Where(kv => kv.Value is not null).ToDictionary(kv => kv.Key, kv => kv.Value!.Value);
+        var difs = _stock!.Count(s => datos.TryGetValue(s.Toner.Id, out var v) && v != s.Stock);
+        var ok = await Dialogos.ShowMessageBoxAsync("¿Aplicar conteo?",
+            $"Se registrará el conteo del {Ui.Fecha(DateOnly.FromDateTime(_fecha ?? DateTime.Today))} con {datos.Count} tóner y se generarán {difs} ajustes de stock.",
+            yesText: "Aplicar", cancelText: "Cancelar");
+        if (ok != true) return;
+
+        _guardando = true;
+        try
+        {
+            await Conteos.AplicarAsync(DateOnly.FromDateTime(_fecha ?? DateTime.Today), _observacion, datos);
+            Snackbar.Add($"Conteo aplicado · {difs} {(difs == 1 ? "ajuste" : "ajustes")}", Severity.Success);
+            _contado.Clear();
+            _observacion = null;
+            await CargarAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _guardando = false;
+        }
+    }
+
+    private async Task EliminarAsync(ConteoFisico c)
+    {
+        var ok = await Dialogos.ShowMessageBoxAsync("¿Eliminar conteo?",
+            $"Se eliminará el conteo del {Ui.Fecha(c.Fecha)} y sus {c.Detalles.Count(d => d.Diferencia != 0)} ajustes. El stock se recalculará.",
+            yesText: "Eliminar", cancelText: "Cancelar");
+        if (ok != true) return;
+        await Conteos.EliminarAsync(c.Id);
+        Snackbar.Add("Conteo eliminado", Severity.Success);
+        await CargarAsync();
+    }
+}

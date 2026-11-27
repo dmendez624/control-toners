@@ -1,7 +1,160 @@
 ﻿@page "/"
+@implements IDisposable
+@inject InventarioService Inventario
+@inject MovimientoService Movimientos
+@inject EventosInventario Eventos
 
-<PageTitle>Home</PageTitle>
+<PageHeader Titulo="Stock actual" Subtitulo="@($"Al {Ui.Fecha(Ui.Hoy)} · stock = entradas − salidas ± ajustes")">
+    <a href="entrada" class="btn btn-gray"><MudIcon Icon="@Icons.Material.Rounded.SouthWest" /> Entrada</a>
+    <a href="salida" class="btn btn-primary"><MudIcon Icon="@Icons.Material.Rounded.NorthEast" /> Registrar salida</a>
+</PageHeader>
 
-<h1>Hello, world!</h1>
+@if (_items is null)
+{
+    <div class="grid grid-4">
+        @for (var i = 0; i < 4; i++)
+        {
+            <div class="stat"><MudSkeleton Width="60%" /><MudSkeleton Height="40px" Width="40%" /></div>
+        }
+    </div>
+}
+else
+{
+    var alertas = _items.Where(i => i.RequierePedido).ToList();
+    var agotados = alertas.Count(i => i.Estado == EstadoStock.Agotado);
 
-Welcome to your new app.
+    @if (alertas.Count > 0)
+    {
+        <div class="banner @(agotados > 0 ? "rojo" : "")">
+            <MudIcon Icon="@Icons.Material.Rounded.WarningAmber" />
+            <div class="banner-text">
+                <strong>@(alertas.Count == 1 ? "1 tóner está" : $"{alertas.Count} tóner están") en el mínimo o por debajo.</strong>
+                @string.Join(", ", alertas.Take(4).Select(a => a.Toner.Codigo))@(alertas.Count > 4 ? "…" : "")
+            </div>
+            <a href="pedido" class="btn btn-sm btn-tinted">Ver pedido sugerido</a>
+        </div>
+    }
+
+    <div class="grid grid-4 stagger">
+        <div class="stat" style="--i:0">
+            <span class="stat-label">Unidades en bodega</span>
+            <span class="stat-value">@_items.Sum(i => Math.Max(0, i.Stock))</span>
+            <span class="stat-hint">@_items.Count tóner activos</span>
+        </div>
+        <a href="pedido" class="stat @(alertas.Count > 0 ? "naranja" : "")" style="--i:1">
+            <span class="stat-label">Bajo mínimo</span>
+            <span class="stat-value">@alertas.Count</span>
+            <span class="stat-hint">@(agotados > 0 ? $"{agotados} agotado{(agotados == 1 ? "" : "s")}" : "ninguno agotado")</span>
+        </a>
+        <a href="movimientos" class="stat" style="--i:2">
+            <span class="stat-label">Salidas este mes</span>
+            <span class="stat-value">@_salidasMes</span>
+            <span class="stat-hint">@Ui.MesAnio(Ui.Hoy.Year, Ui.Hoy.Month)</span>
+        </a>
+        <div class="stat" style="--i:3">
+            <span class="stat-label">Consumo promedio</span>
+            <span class="stat-value">@_items.Sum(i => i.ConsumoMensual).ToString("0")</span>
+            <span class="stat-hint">unidades / mes (últimos 3 meses)</span>
+        </div>
+    </div>
+
+    <div class="section-title">
+        <span>Inventario</span>
+    </div>
+
+    <div class="filtros">
+        <label class="search">
+            <MudIcon Icon="@Icons.Material.Rounded.Search" />
+            <input placeholder="Buscar tóner, código o impresora" @bind="_buscar" @bind:event="oninput" />
+        </label>
+        <div class="segmented" style="min-width:300px">
+            <button class="@(_filtro == 0 ? "activo" : "")" @onclick="() => _filtro = 0">Todos</button>
+            <button class="@(_filtro == 1 ? "activo" : "")" @onclick="() => _filtro = 1">Bajo mínimo</button>
+            <button class="@(_filtro == 2 ? "activo" : "")" @onclick="() => _filtro = 2">Por marca</button>
+        </div>
+    </div>
+
+    var visibles = _items
+        .Where(i => _filtro != 1 || i.RequierePedido)
+        .Where(i => Ui.Coincide(_buscar, i.Toner.Nombre, i.Toner.Codigo, i.Toner.Modelo, i.Toner.ImpresorasCompatibles, i.Toner.Color.ToString()))
+        .ToList();
+
+    @if (visibles.Count == 0)
+    {
+        <div class="list"><div class="list-empty">No hay tóner que coincidan.</div></div>
+    }
+    else if (_filtro == 2)
+    {
+        @foreach (var grupo in visibles.GroupBy(v => $"{v.Toner.Marca} {v.Toner.Modelo}").OrderBy(g => g.Key))
+        {
+            <div class="section-title" style="margin-top:20px"><span>@grupo.Key</span><span class="num">@grupo.Sum(g => g.Stock) u.</span></div>
+            @Lista(grupo.ToList())
+        }
+    }
+    else
+    {
+        @Lista(visibles)
+    }
+}
+
+@code {
+    private List<StockItem>? _items;
+    private int _salidasMes;
+    private string _buscar = "";
+    private int _filtro;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Eventos.Cambio += Recargar;
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        _items = await Inventario.ObtenerStockAsync();
+        var hoy = Ui.Hoy;
+        var salidas = await Movimientos.ListarAsync(new FiltroMovimientos
+        {
+            Desde = new DateOnly(hoy.Year, hoy.Month, 1),
+            Hasta = hoy,
+            Tipo = TipoMovimiento.Salida
+        });
+        _salidasMes = salidas.Sum(s => s.Cantidad);
+    }
+
+    private void Recargar() => _ = InvokeAsync(async () => { await CargarAsync(); StateHasChanged(); });
+
+    public void Dispose() => Eventos.Cambio -= Recargar;
+
+    private static string Clase(EstadoStock e) => e switch { EstadoStock.Agotado => "agotado", EstadoStock.Bajo => "bajo", _ => "" };
+
+    private RenderFragment Lista(List<StockItem> items) => __builder =>
+    {
+        <div class="list stagger">
+            @for (var n = 0; n < items.Count; n++)
+            {
+                var i = items[n];
+                var objetivo = Math.Max(1, Math.Max(i.Toner.StockObjetivo, i.Stock));
+                var pct = Math.Clamp(i.Stock * 100.0 / objetivo, 0, 100);
+                <div class="list-row" style="--i:@n">
+                    <ColorDot Color="i.Toner.Color" />
+                    <div class="list-main">
+                        <div class="list-title">@i.Toner.Nombre</div>
+                        <div class="list-sub">
+                            <span class="mono">@i.Toner.Codigo</span> · @i.Toner.ImpresorasCompatibles
+                        </div>
+                    </div>
+                    <div class="list-end solo-ancho" style="width:120px">
+                        <div class="muted small">mín @i.Toner.StockMinimo · obj @i.Toner.StockObjetivo</div>
+                        <div class="nivel @Clase(i.Estado)"><span style="width:@(pct.ToString("0", System.Globalization.CultureInfo.InvariantCulture))%"></span></div>
+                    </div>
+                    <div class="list-end" style="width:96px">
+                        <div class="stock-num @Clase(i.Estado)">@i.Stock</div>
+                        <div class="muted small" title="Consumo promedio mensual (últimos 3 meses)">@i.ConsumoMensual.ToString("0.#")/mes</div>
+                    </div>
+                    <div class="list-end solo-ancho" style="width:96px"><EstadoPill Estado="i.Estado" /></div>
+                </div>
+            }
+        </div>
+    };
+}

@@ -1,0 +1,158 @@
+@page "/entrada"
+@inject InventarioService Inventario
+@inject MovimientoService Movimientos
+@inject ISnackbar Snackbar
+@inject NavigationManager Nav
+
+<PageHeader Titulo="Registrar entrada" Subtitulo="Cuando llega un pedido: agrega cada tóner recibido con su cantidad." />
+
+@if (_stock is null)
+{
+    <div class="card"><MudSkeleton Height="320px" SkeletonType="SkeletonType.Rectangle" /></div>
+}
+else
+{
+    <div class="grid grid-form">
+        <div>
+            <div class="card aparece">
+                <div class="grid grid-2">
+                    <div class="field">
+                        <span class="field-label">Fecha de recepción</span>
+                        <MudDatePicker @bind-Date="_fecha" DateFormat="dd/MM/yyyy" Culture="Ui.Es" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                       MaxDate="DateTime.Today" AutoClose="true" FirstDayOfWeek="DayOfWeek.Monday" />
+                    </div>
+                    <div class="field" style="margin-top:0">
+                        <span class="field-label">Referencia <span style="font-weight:400">(pedido / factura)</span></span>
+                        <MudTextField T="string" @bind-Value="_referencia" Placeholder="Ej. Factura 12345" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    </div>
+                </div>
+                <div class="field">
+                    <span class="field-label">Observación <span style="font-weight:400">(opcional)</span></span>
+                    <MudTextField T="string" @bind-Value="_observacion" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                </div>
+            </div>
+
+            <div class="section-title">
+                <span>Tóner recibidos</span>
+                <button class="btn btn-plain btn-sm" @onclick="CargarSugerido" title="Llena las líneas con el pedido sugerido actual">
+                    <MudIcon Icon="@Icons.Material.Rounded.PlaylistAdd" Size="Size.Small" /> Usar pedido sugerido
+                </button>
+            </div>
+
+            <div class="list">
+                @for (var n = 0; n < _lineas.Count; n++)
+                {
+                    var linea = _lineas[n];
+                    <div class="list-row aparece" @key="linea">
+                        @if (linea.Item is not null)
+                        {
+                            <ColorDot Color="linea.Item.Toner.Color" />
+                        }
+                        else
+                        {
+                            <span class="dot dot-NoAplica"></span>
+                        }
+                        <div class="list-main">
+                            <MudAutocomplete T="StockItem" @bind-Value="linea.Item" SearchFunc="BuscarToner"
+                                             ToStringFunc="@(s => s is null ? null : $"{s.Toner.Codigo} · {s.Toner.Nombre}")"
+                                             Placeholder="Tóner…" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                             ResetValueOnEmptyText="true" SelectValueOnTab="true" MaxItems="null">
+                                <ItemTemplate Context="s">
+                                    <div style="display:flex;align-items:center;gap:10px;width:100%">
+                                        <ColorDot Color="s.Toner.Color" Pequeno="true" />
+                                        <span style="flex:1">@s.Toner.Nombre</span>
+                                        <span class="muted small">@s.Stock en stock</span>
+                                    </div>
+                                </ItemTemplate>
+                            </MudAutocomplete>
+                        </div>
+                        <Stepper @bind-Valor="linea.Cantidad" Pequeno="true" />
+                        <button class="icon-btn" title="Quitar línea" @onclick="() => _lineas.Remove(linea)" disabled="@(_lineas.Count == 1)">
+                            <MudIcon Icon="@Icons.Material.Rounded.Close" Size="Size.Small" />
+                        </button>
+                    </div>
+                }
+                <div class="list-row clickable" @onclick="AgregarLinea">
+                    <MudIcon Icon="@Icons.Material.Rounded.Add" Color="Color.Primary" />
+                    <div class="list-main" style="color:var(--accent);font-weight:500">Agregar tóner</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card aparece" style="position:sticky;top:24px">
+            <div class="stat-label">Resumen de la entrada</div>
+            <div class="stat-value" style="margin:6px 0 2px">@Total</div>
+            <div class="muted small">@(Total == 1 ? "unidad" : "unidades") en @LineasValidas.Count() @(LineasValidas.Count() == 1 ? "tóner" : "tóner distintos")</div>
+
+            @if (Duplicados)
+            {
+                <div class="field-hint warn" style="margin-top:12px">Hay un tóner repetido en dos líneas; se guardarán ambas.</div>
+            }
+
+            <div class="actions">
+                <button class="btn btn-primary btn-lg" disabled="@(Total == 0 || _fecha is null || _guardando)" @onclick="GuardarAsync">
+                    @if (_guardando) { <span class="spin"></span> } else { <MudIcon Icon="@Icons.Material.Rounded.Check" /> }
+                    Guardar entrada
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private sealed class Linea
+    {
+        public StockItem? Item { get; set; }
+        public int Cantidad { get; set; } = 1;
+    }
+
+    private List<StockItem>? _stock;
+    private List<Linea> _lineas = [new()];
+    private DateTime? _fecha = DateTime.Today;
+    private string? _referencia;
+    private string? _observacion;
+    private bool _guardando;
+
+    private IEnumerable<Linea> LineasValidas => _lineas.Where(l => l.Item is not null && l.Cantidad > 0);
+    private int Total => LineasValidas.Sum(l => l.Cantidad);
+    private bool Duplicados => LineasValidas.GroupBy(l => l.Item!.Toner.Id).Any(g => g.Count() > 1);
+
+    protected override async Task OnInitializedAsync() => _stock = await Inventario.ObtenerStockAsync();
+
+    private Task<IEnumerable<StockItem>> BuscarToner(string texto, CancellationToken _) =>
+        Task.FromResult(_stock!.Where(s => Ui.Coincide(texto, s.Toner.Nombre, s.Toner.Codigo, s.Toner.Modelo, s.Toner.ImpresorasCompatibles, s.Toner.Color.ToString())).AsEnumerable());
+
+    private void AgregarLinea() => _lineas.Add(new Linea());
+
+    private void CargarSugerido()
+    {
+        var sugeridos = _stock!.Where(s => s.CantidadSugerida > 0).ToList();
+        if (sugeridos.Count == 0)
+        {
+            Snackbar.Add("No hay tóner bajo el mínimo en este momento.", Severity.Info);
+            return;
+        }
+        _lineas = sugeridos.Select(s => new Linea { Item = s, Cantidad = s.CantidadSugerida }).ToList();
+    }
+
+    private async Task GuardarAsync()
+    {
+        if (_guardando) return;
+        _guardando = true;
+        try
+        {
+            var n = await Movimientos.RegistrarEntradaAsync(DateOnly.FromDateTime(_fecha!.Value), _referencia, _observacion,
+                LineasValidas.Select(l => new LineaEntrada(l.Item!.Toner.Id, l.Cantidad)));
+            Snackbar.Add($"Entrada registrada · {Ui.Unidades(Total)} en {n} {(n == 1 ? "línea" : "líneas")}", Severity.Success);
+            Nav.NavigateTo("");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _guardando = false;
+        }
+    }
+}

@@ -1,0 +1,24 @@
+<div class="stepper @(Pequeno ? "sm" : "")">
+    <button type="button" @onclick="() => Cambiar(Valor - 1)" disabled="@(Valor <= Minimo)" aria-label="Menos">
+        <MudIcon Icon="@Icons.Material.Rounded.Remove" Size="@(Pequeno ? Size.Small : Size.Medium)" />
+    </button>
+    <input type="number" inputmode="numeric" min="@Minimo" max="@Maximo" value="@Valor"
+           @onchange="e => Cambiar(int.TryParse(e.Value?.ToString(), out var v) ? v : Minimo)" aria-label="Cantidad" />
+    <button type="button" @onclick="() => Cambiar(Valor + 1)" disabled="@(Valor >= Maximo)" aria-label="Más">
+        <MudIcon Icon="@Icons.Material.Rounded.Add" Size="@(Pequeno ? Size.Small : Size.Medium)" />
+    </button>
+</div>
+
+@code {
+    [Parameter] public int Valor { get; set; }
+    [Parameter] public EventCallback<int> ValorChanged { get; set; }
+    [Parameter] public int Minimo { get; set; } = 1;
+    [Parameter] public int Maximo { get; set; } = 999;
+    [Parameter] public bool Pequeno { get; set; }
+
+    private async Task Cambiar(int v)
+    {
+        Valor = Math.Clamp(v, Minimo, Maximo);
+        await ValorChanged.InvokeAsync(Valor);
+    }
+}

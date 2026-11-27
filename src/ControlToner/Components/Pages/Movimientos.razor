@@ -1,0 +1,181 @@
+@page "/movimientos"
+@inject MovimientoService Servicio
+@inject CatalogoService Catalogo
+@inject IDialogService Dialogos
+@inject ISnackbar Snackbar
+
+<PageHeader Titulo="Movimientos" Subtitulo="Historial de entradas, salidas y ajustes por conteo físico." />
+
+<div class="card" style="margin-bottom:16px">
+    <div class="filtros" style="margin-bottom:0">
+        <div class="field">
+            <span class="field-label">Desde</span>
+            <MudDatePicker @bind-Date="_desde" DateFormat="dd/MM/yyyy" Culture="Ui.Es" Variant="Variant.Outlined" Margin="Margin.Dense" AutoClose="true" Clearable="true" FirstDayOfWeek="DayOfWeek.Monday" />
+        </div>
+        <div class="field">
+            <span class="field-label">Hasta</span>
+            <MudDatePicker @bind-Date="_hasta" DateFormat="dd/MM/yyyy" Culture="Ui.Es" Variant="Variant.Outlined" Margin="Margin.Dense" AutoClose="true" Clearable="true" FirstDayOfWeek="DayOfWeek.Monday" />
+        </div>
+        <div class="field" style="min-width:230px">
+            <span class="field-label">Tóner</span>
+            <MudSelect T="int?" @bind-Value="_tonerId" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Placeholder="Todos" AnchorOrigin="Origin.BottomCenter">
+                @foreach (var t in _toners)
+                {
+                    <MudSelectItem T="int?" Value="t.Id">@t.Codigo · @t.Nombre</MudSelectItem>
+                }
+            </MudSelect>
+        </div>
+        <div class="field" style="min-width:200px">
+            <span class="field-label">Agencia</span>
+            <MudSelect T="int?" @bind-Value="_agenciaId" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Placeholder="Todas" AnchorOrigin="Origin.BottomCenter">
+                @foreach (var a in _agencias)
+                {
+                    <MudSelectItem T="int?" Value="a.Id">@a.Nombre</MudSelectItem>
+                }
+            </MudSelect>
+        </div>
+        <div class="field">
+            <span class="field-label">Tipo</span>
+            <div class="segmented">
+                <button class="@(_tipo is null ? "activo" : "")" @onclick="() => _tipo = null">Todos</button>
+                <button class="@(_tipo == TipoMovimiento.Salida ? "activo" : "")" @onclick="() => _tipo = TipoMovimiento.Salida">Salidas</button>
+                <button class="@(_tipo == TipoMovimiento.Entrada ? "activo" : "")" @onclick="() => _tipo = TipoMovimiento.Entrada">Entradas</button>
+                <button class="@(_tipo == TipoMovimiento.Ajuste ? "activo" : "")" @onclick="() => _tipo = TipoMovimiento.Ajuste">Ajustes</button>
+            </div>
+        </div>
+        <button class="btn btn-primary" @onclick="CargarAsync" style="height:42px">Filtrar</button>
+    </div>
+</div>
+
+@if (_lista is null)
+{
+    <div class="card"><MudSkeleton Height="300px" SkeletonType="SkeletonType.Rectangle" /></div>
+}
+else
+{
+    <div class="section-title">
+        <span>@_lista.Count movimientos</span>
+        <span class="num" style="text-transform:none;letter-spacing:0">
+            <span class="pos">+@_lista.Where(m => m.Tipo == TipoMovimiento.Entrada).Sum(m => m.Cantidad) entradas</span> ·
+            <span class="neg">−@_lista.Where(m => m.Tipo == TipoMovimiento.Salida).Sum(m => m.Cantidad) salidas</span>
+        </span>
+    </div>
+    <div class="card card-flat tabla-scroll">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Tóner</th>
+                    <th>Agencia / destino</th>
+                    <th class="r">Cantidad</th>
+                    <th>Referencia / observación</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody class="stagger">
+                @if (_lista.Count == 0)
+                {
+                    <tr><td colspan="7" class="list-empty">No hay movimientos con estos filtros.</td></tr>
+                }
+                @for (var n = 0; n < _lista.Count; n++)
+                {
+                    var m = _lista[n];
+                    <tr style="--i:@n" @key="m.Id">
+                        <td class="num" style="white-space:nowrap">@Ui.Fecha(m.Fecha)</td>
+                        <td>
+                            <span class="pill @(m.Tipo switch { TipoMovimiento.Entrada => "pill-ok", TipoMovimiento.Salida => "pill-azul", _ => "pill-gris" })">@Ui.NombreTipo(m.Tipo)</span>
+                        </td>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:8px">
+                                <ColorDot Color="m.Toner.Color" Pequeno="true" />
+                                <span><span class="mono">@m.Toner.Codigo</span> <span class="muted small">@m.Toner.Modelo</span></span>
+                            </div>
+                        </td>
+                        <td>@(m.Agencia?.Nombre ?? "—")</td>
+                        <td class="r @(m.Efecto > 0 ? "pos" : "neg")">@(m.Efecto > 0 ? "+" : "−")@Math.Abs(m.Efecto)</td>
+                        <td class="muted small" style="max-width:280px">@(m.Referencia ?? m.Observacion)</td>
+                        <td class="r" style="white-space:nowrap">
+                            @if (m.Tipo != TipoMovimiento.Ajuste)
+                            {
+                                <button class="icon-btn" title="Editar" @onclick="() => EditarAsync(m)"><MudIcon Icon="@Icons.Material.Rounded.Edit" Size="Size.Small" /></button>
+                                <button class="icon-btn" title="Eliminar" style="color:var(--red)" @onclick="() => EliminarAsync(m)"><MudIcon Icon="@Icons.Material.Rounded.Delete" Size="Size.Small" /></button>
+                            }
+                            else
+                            {
+                                <a href="conteo" class="small">Ver conteo</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private List<Movimiento>? _lista;
+    private List<Toner> _toners = [];
+    private List<Agencia> _agencias = [];
+
+    private DateTime? _desde = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(-2);
+    private DateTime? _hasta;
+    private int? _tonerId;
+    private int? _agenciaId;
+    private TipoMovimiento? _tipo;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _toners = await Catalogo.TonersAsync();
+        _agencias = await Catalogo.AgenciasAsync();
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        _lista = await Servicio.ListarAsync(new FiltroMovimientos
+        {
+            Desde = _desde is { } d ? DateOnly.FromDateTime(d) : null,
+            Hasta = _hasta is { } h ? DateOnly.FromDateTime(h) : null,
+            Tipo = _tipo,
+            TonerId = _tonerId,
+            AgenciaId = _agenciaId
+        });
+    }
+
+    private async Task EditarAsync(Movimiento m)
+    {
+        var parametros = new DialogParameters<MovimientoDialog>
+        {
+            { x => x.Movimiento, m },
+            { x => x.Toners, _toners.Where(t => t.Activo || t.Id == m.TonerId).ToList() },
+            { x => x.Agencias, _agencias.Where(a => a.Activa || a.Id == m.AgenciaId).ToList() }
+        };
+        var dlg = await Dialogos.ShowAsync<MovimientoDialog>(null, parametros);
+        var r = await dlg.Result;
+        if (r is { Canceled: false })
+        {
+            Snackbar.Add("Movimiento actualizado", Severity.Success);
+            await CargarAsync();
+        }
+    }
+
+    private async Task EliminarAsync(Movimiento m)
+    {
+        var ok = await Dialogos.ShowMessageBoxAsync(
+            "¿Eliminar movimiento?",
+            $"{Ui.NombreTipo(m.Tipo)} de {m.Cantidad} × {m.Toner.Codigo} del {Ui.Fecha(m.Fecha)}{(m.Agencia is null ? "" : " · " + m.Agencia.Nombre)}. El stock se recalculará.",
+            yesText: "Eliminar", cancelText: "Cancelar");
+        if (ok != true) return;
+        try
+        {
+            await Servicio.EliminarAsync(m.Id);
+            Snackbar.Add("Movimiento eliminado", Severity.Success);
+            await CargarAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+}

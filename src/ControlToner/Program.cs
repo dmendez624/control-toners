@@ -8,6 +8,10 @@ using MudBlazor.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Sirve los assets de paquetes (MudBlazor) también al ejecutar desde bin/ fuera de Development.
+// En la versión publicada no hace nada: los archivos ya están en wwwroot.
+builder.WebHost.UseStaticWebAssets();
+
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 

@@ -1,11 +1,24 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <base href="/" />
+    <title>Control de Tóner</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+        // Aplica el tema guardado antes de pintar, para evitar el destello claro/oscuro.
+        (function () {
+            var t = localStorage.getItem('ct-tema');
+            var oscuro = t ? t === 'oscuro' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.classList.add(oscuro ? 'pre-oscuro' : 'pre-claro');
+        })();
+    </script>
     <ResourcePreloader />
+    <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="@Assets["_content/MudBlazor/MudBlazor.min.css"]" />
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["ControlToner.styles.css"]" />
     <ImportMap />
@@ -16,6 +29,8 @@
     <Routes @rendermode="InteractiveServer" />
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="@Assets["_content/MudBlazor/MudBlazor.min.js"]"></script>
+    <script src="@Assets["js/app.js"]"></script>
 </body>
 
 </html>

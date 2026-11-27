@@ -1,0 +1,51 @@
+@inject CatalogoService Catalogo
+
+<MudDialog>
+    <TitleContent>@(_a.Id == 0 ? "Nueva agencia" : "Editar agencia")</TitleContent>
+    <DialogContent>
+        <div class="field">
+            <span class="field-label">Nombre</span>
+            <MudTextField T="string" @bind-Value="_a.Nombre" Placeholder="COBAN" Variant="Variant.Outlined" Margin="Margin.Dense" AutoFocus="true" />
+        </div>
+        <div class="field">
+            <span class="field-label">Región <span style="font-weight:400">(opcional)</span></span>
+            <MudTextField T="string" @bind-Value="_a.Region" Placeholder="Alta Verapaz" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        </div>
+        <div class="field">
+            <span class="field-label">Activa</span>
+            <MudSwitch T="bool" @bind-Value="_a.Activa" Color="Color.Success" />
+        </div>
+        @if (_error is not null)
+        {
+            <div class="field-hint warn" style="margin-top:10px">@_error</div>
+        }
+    </DialogContent>
+    <DialogActions>
+        <button class="btn btn-gray" @onclick="() => Dialogo.Cancel()">Cancelar</button>
+        <button class="btn btn-primary" @onclick="GuardarAsync">Guardar</button>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialogo { get; set; } = null!;
+    [Parameter] public Agencia? Agencia { get; set; }
+
+    private Agencia _a = new();
+    private string? _error;
+
+    protected override void OnInitialized() =>
+        _a = Agencia is null ? new Agencia() : new Agencia { Id = Agencia.Id, Nombre = Agencia.Nombre, Region = Agencia.Region, Activa = Agencia.Activa };
+
+    private async Task GuardarAsync()
+    {
+        try
+        {
+            await Catalogo.GuardarAgenciaAsync(_a);
+            Dialogo.Close(DialogResult.Ok(true));
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+    }
+}

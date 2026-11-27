@@ -1,0 +1,142 @@
+@page "/catalogo"
+@inject CatalogoService Catalogo
+@inject IDialogService Dialogos
+@inject ISnackbar Snackbar
+
+<PageHeader Titulo="Catálogos" Subtitulo="Tóner con su stock mínimo y objetivo, y agencias de destino.">
+    <button class="btn btn-primary" @onclick="NuevoAsync">
+        <MudIcon Icon="@Icons.Material.Rounded.Add" /> @(_vista == 0 ? "Nuevo tóner" : "Nueva agencia")
+    </button>
+</PageHeader>
+
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
+    <div class="segmented" style="min-width:260px">
+        <button class="@(_vista == 0 ? "activo" : "")" @onclick="() => _vista = 0">Tóner (@_toners.Count)</button>
+        <button class="@(_vista == 1 ? "activo" : "")" @onclick="() => _vista = 1">Agencias (@_agencias.Count)</button>
+    </div>
+    <label class="search">
+        <MudIcon Icon="@Icons.Material.Rounded.Search" />
+        <input placeholder="Buscar" @bind="_buscar" @bind:event="oninput" />
+    </label>
+    <MudSwitch T="bool" @bind-Value="_inactivos" Color="Color.Primary" Label="Mostrar inactivos" />
+</div>
+
+@if (_vista == 0)
+{
+    var lista = _toners.Where(t => (_inactivos || t.Activo) && Ui.Coincide(_buscar, t.Codigo, t.Nombre, t.Modelo, t.Marca, t.ImpresorasCompatibles, t.Color.ToString())).ToList();
+    <div class="card card-flat tabla-scroll aparece" @key="0">
+        <table class="tabla">
+            <thead><tr><th>Código</th><th>Nombre</th><th>Impresoras compatibles</th><th class="r">Mín.</th><th class="r">Obj.</th><th></th></tr></thead>
+            <tbody class="stagger">
+                @for (var n = 0; n < lista.Count; n++)
+                {
+                    var t = lista[n];
+                    <tr style="--i:@n;@(t.Activo ? "" : "opacity:.5")" @key="t.Id">
+                        <td><div style="display:flex;align-items:center;gap:8px"><ColorDot Color="t.Color" Pequeno="true" /><span class="mono">@t.Codigo</span></div></td>
+                        <td>
+                            <div>@t.Nombre</div>
+                            <div class="muted small">@t.Marca @t.Modelo · @(t.Tipo == TipoSuministro.Toner ? "Tóner" : t.Tipo.ToString())@(t.Activo ? "" : " · inactivo")</div>
+                        </td>
+                        <td class="muted small" style="max-width:320px">@t.ImpresorasCompatibles</td>
+                        <td class="r">@t.StockMinimo</td>
+                        <td class="r">@t.StockObjetivo</td>
+                        <td class="r" style="white-space:nowrap">
+                            <button class="icon-btn" title="Editar" @onclick="() => EditarTonerAsync(t)"><MudIcon Icon="@Icons.Material.Rounded.Edit" Size="Size.Small" /></button>
+                            @if (t.Activo)
+                            {
+                                <button class="icon-btn" title="Eliminar / desactivar" style="color:var(--red)" @onclick="() => EliminarTonerAsync(t)"><MudIcon Icon="@Icons.Material.Rounded.Delete" Size="Size.Small" /></button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    var lista = _agencias.Where(a => (_inactivos || a.Activa) && Ui.Coincide(_buscar, a.Nombre, a.Region)).ToList();
+    <div class="list stagger aparece" @key="1">
+        @for (var n = 0; n < lista.Count; n++)
+        {
+            var a = lista[n];
+            <div class="list-row clickable" style="--i:@n;@(a.Activa ? "" : "opacity:.5")" @key="a.Id" @onclick="() => EditarAgenciaAsync(a)">
+                <MudIcon Icon="@Icons.Material.Rounded.Storefront" Style="color:var(--accent)" />
+                <div class="list-main">
+                    <div class="list-title">@a.Nombre</div>
+                    @if (a.Region is not null || !a.Activa)
+                    {
+                        <div class="list-sub">@a.Region@(a.Activa ? "" : " · inactiva")</div>
+                    }
+                </div>
+                @if (a.Activa && a.Nombre != MovimientoService.AgenciaCentral)
+                {
+                    <button class="icon-btn" title="Eliminar / desactivar" style="color:var(--red)" @onclick="() => EliminarAgenciaAsync(a)" @onclick:stopPropagation="true">
+                        <MudIcon Icon="@Icons.Material.Rounded.Delete" Size="Size.Small" />
+                    </button>
+                }
+                <MudIcon Icon="@Icons.Material.Rounded.ChevronRight" Style="color:var(--text-3)" />
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<Toner> _toners = [];
+    private List<Agencia> _agencias = [];
+    private int _vista;
+    private string _buscar = "";
+    private bool _inactivos;
+
+    protected override async Task OnInitializedAsync() => await CargarAsync();
+
+    private async Task CargarAsync()
+    {
+        _toners = await Catalogo.TonersAsync();
+        _agencias = await Catalogo.AgenciasAsync();
+    }
+
+    private Task NuevoAsync() => _vista == 0 ? EditarTonerAsync(null) : EditarAgenciaAsync(null);
+
+    private async Task EditarTonerAsync(Toner? t)
+    {
+        var dlg = await Dialogos.ShowAsync<TonerDialog>(null, new DialogParameters<TonerDialog> { { x => x.Toner, t } }, new DialogOptions { MaxWidth = MaxWidth.Medium });
+        if (await dlg.Result is { Canceled: false })
+        {
+            Snackbar.Add(t is null ? "Tóner agregado" : "Tóner actualizado", Severity.Success);
+            await CargarAsync();
+        }
+    }
+
+    private async Task EditarAgenciaAsync(Agencia? a)
+    {
+        var dlg = await Dialogos.ShowAsync<AgenciaDialog>(null, new DialogParameters<AgenciaDialog> { { x => x.Agencia, a } });
+        if (await dlg.Result is { Canceled: false })
+        {
+            Snackbar.Add(a is null ? "Agencia agregada" : "Agencia actualizada", Severity.Success);
+            await CargarAsync();
+        }
+    }
+
+    private async Task EliminarTonerAsync(Toner t)
+    {
+        var ok = await Dialogos.ShowMessageBoxAsync("¿Eliminar tóner?",
+            $"{t.Codigo} · {t.Nombre}. Si ya tiene movimientos, se desactivará en lugar de eliminarse.",
+            yesText: "Eliminar", cancelText: "Cancelar");
+        if (ok != true) return;
+        var eliminado = await Catalogo.EliminarTonerAsync(t.Id);
+        Snackbar.Add(eliminado ? "Tóner eliminado" : "Tiene movimientos: se desactivó", Severity.Success);
+        await CargarAsync();
+    }
+
+    private async Task EliminarAgenciaAsync(Agencia a)
+    {
+        var ok = await Dialogos.ShowMessageBoxAsync("¿Eliminar agencia?",
+            $"{a.Nombre}. Si ya tiene salidas registradas, se desactivará en lugar de eliminarse.",
+            yesText: "Eliminar", cancelText: "Cancelar");
+        if (ok != true) return;
+        var eliminada = await Catalogo.EliminarAgenciaAsync(a.Id);
+        Snackbar.Add(eliminada ? "Agencia eliminada" : "Tiene salidas: se desactivó", Severity.Success);
+        await CargarAsync();
+    }
+}

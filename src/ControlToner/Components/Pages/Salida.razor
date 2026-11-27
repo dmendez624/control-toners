@@ -1,0 +1,193 @@
+@page "/salida"
+@inject CatalogoService Catalogo
+@inject InventarioService Inventario
+@inject MovimientoService Movimientos
+@inject ISnackbar Snackbar
+
+<PageHeader Titulo="Registrar salida" Subtitulo="Elige la agencia y el tóner, ajusta la cantidad y listo." />
+
+@if (_stock is null || _agencias is null)
+{
+    <div class="card"><MudSkeleton Height="320px" SkeletonType="SkeletonType.Rectangle" /></div>
+}
+else
+{
+    <div class="grid grid-form">
+        <div class="card aparece">
+            <div class="field">
+                <span class="field-label">Agencia</span>
+                <MudAutocomplete T="Agencia" @bind-Value="_agencia" SearchFunc="BuscarAgencia" ToStringFunc="@(a => a?.Nombre)"
+                                 Placeholder="Buscar agencia…" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 Clearable="true" ResetValueOnEmptyText="true" SelectValueOnTab="true" MaxItems="null"
+                                 AdornmentIcon="@Icons.Material.Rounded.Storefront" AdornmentColor="Color.Default" />
+                <div class="chips">
+                    @foreach (var a in _agencias.Take(8))
+                    {
+                        <button type="button" class="chip @(_agencia?.Id == a.Id ? "activo" : "")" @onclick="() => _agencia = a">@a.Nombre</button>
+                    }
+                </div>
+            </div>
+
+            <div class="field">
+                <span class="field-label">Tóner</span>
+                <MudAutocomplete T="StockItem" @bind-Value="_toner" SearchFunc="BuscarToner" ToStringFunc="@(s => s is null ? null : $"{s.Toner.Codigo} · {s.Toner.Nombre}")"
+                                 Placeholder="Buscar por código, color o impresora…" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 Clearable="true" ResetValueOnEmptyText="true" SelectValueOnTab="true" MaxItems="null">
+                    <ItemTemplate Context="s">
+                        <div style="display:flex;align-items:center;gap:10px;width:100%">
+                            <ColorDot Color="s.Toner.Color" Pequeno="true" />
+                            <span style="flex:1">@s.Toner.Nombre</span>
+                            <span class="pill @(s.Stock <= 0 ? "pill-agotado" : s.RequierePedido ? "pill-bajo" : "pill-gris")">@s.Stock en stock</span>
+                        </div>
+                    </ItemTemplate>
+                </MudAutocomplete>
+                <div class="chips">
+                    @foreach (var s in _frecuentes)
+                    {
+                        <button type="button" class="chip @(_toner?.Toner.Id == s.Toner.Id ? "activo" : "")" @onclick="() => _toner = s">
+                            <ColorDot Color="s.Toner.Color" Pequeno="true" /> @s.Toner.Modelo @(s.Toner.Color == ColorToner.Negro ? "" : s.Toner.Color.ToString())
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div class="grid grid-2" style="margin-top:18px">
+                <div class="field">
+                    <span class="field-label">Cantidad</span>
+                    <Stepper @bind-Valor="_cantidad" />
+                    @if (_toner is not null)
+                    {
+                        var quedan = _toner.Stock - _cantidad;
+                        <span class="field-hint @(quedan < 0 || quedan <= _toner.Toner.StockMinimo ? "warn" : "")">
+                            @(quedan < 0 ? $"Solo hay {_toner.Stock} en stock" : $"Quedarán {quedan} en stock")@(quedan >= 0 && quedan <= _toner.Toner.StockMinimo ? " · bajo el mínimo" : "")
+                        </span>
+                    }
+                </div>
+                <div class="field" style="margin-top:0">
+                    <span class="field-label">Fecha</span>
+                    <MudDatePicker @bind-Date="_fecha" DateFormat="dd/MM/yyyy" Culture="Ui.Es" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                   MaxDate="DateTime.Today" AutoClose="true" FirstDayOfWeek="DayOfWeek.Monday" />
+                </div>
+            </div>
+
+            <div class="field">
+                <span class="field-label">Observación <span style="font-weight:400">(opcional)</span></span>
+                <MudTextField T="string" @bind-Value="_observacion" Placeholder="Ej. ticket, usuario, impresora…" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-gray btn-lg" disabled="@(!Valido || _guardando)" @onclick="() => GuardarAsync(otra: true)" title="Guarda y deja la misma agencia para registrar otro tóner">
+                    Guardar y otra
+                </button>
+                <button class="btn btn-primary btn-lg" disabled="@(!Valido || _guardando)" @onclick="() => GuardarAsync(otra: false)">
+                    @if (_guardando) { <span class="spin"></span> } else { <MudIcon Icon="@Icons.Material.Rounded.Check" /> }
+                    Guardar salida
+                </button>
+            </div>
+        </div>
+
+        <div>
+            <div class="section-title" style="margin-top:0"><span>Últimas salidas</span><a href="movimientos" class="small" style="text-transform:none;letter-spacing:0">Ver todas</a></div>
+            <div class="list stagger">
+                @if (_ultimas.Count == 0)
+                {
+                    <div class="list-empty">Aún no hay salidas.</div>
+                }
+                @for (var n = 0; n < _ultimas.Count; n++)
+                {
+                    var m = _ultimas[n];
+                    <div class="list-row @(m.Id == _resaltado ? "nuevo" : "")" style="--i:@n" @key="m.Id">
+                        <ColorDot Color="m.Toner.Color" Pequeno="true" />
+                        <div class="list-main">
+                            <div class="list-title">@m.Agencia?.Nombre</div>
+                            <div class="list-sub">@m.Cantidad × @m.Toner.Codigo · @Ui.FechaCorta(m.Fecha)</div>
+                        </div>
+                        <button class="icon-btn" title="Eliminar esta salida" @onclick="() => DeshacerAsync(m.Id)">
+                            <MudIcon Icon="@Icons.Material.Rounded.Undo" Size="Size.Small" />
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<StockItem>? _stock;
+    private List<StockItem> _frecuentes = [];
+    private List<Agencia>? _agencias;
+    private List<Movimiento> _ultimas = [];
+
+    private Agencia? _agencia;
+    private StockItem? _toner;
+    private int _cantidad = 1;
+    private DateTime? _fecha = DateTime.Today;
+    private string? _observacion;
+    private bool _guardando;
+    private int _resaltado;
+
+    private bool Valido => _agencia is not null && _toner is not null && _cantidad > 0 && _fecha is not null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _agencias = await Catalogo.AgenciasPorUsoAsync();
+        await CargarStockAsync();
+        _ultimas = await Movimientos.UltimasSalidasAsync();
+    }
+
+    private async Task CargarStockAsync()
+    {
+        _stock = await Inventario.ObtenerStockAsync();
+        _frecuentes = _stock.Where(s => s.ConsumoMensual > 0).OrderByDescending(s => s.ConsumoMensual).Take(6).ToList();
+        if (_toner is not null) _toner = _stock.FirstOrDefault(s => s.Toner.Id == _toner.Toner.Id);
+    }
+
+    private Task<IEnumerable<Agencia>> BuscarAgencia(string texto, CancellationToken _) =>
+        Task.FromResult(_agencias!.Where(a => Ui.Coincide(texto, a.Nombre, a.Region)).OrderBy(a => a.Nombre).AsEnumerable());
+
+    private Task<IEnumerable<StockItem>> BuscarToner(string texto, CancellationToken _) =>
+        Task.FromResult(_stock!.Where(s => Ui.Coincide(texto, s.Toner.Nombre, s.Toner.Codigo, s.Toner.Modelo, s.Toner.ImpresorasCompatibles, s.Toner.Color.ToString())).AsEnumerable());
+
+    private async Task GuardarAsync(bool otra)
+    {
+        if (!Valido || _guardando) return;
+        _guardando = true;
+        try
+        {
+            var mov = await Movimientos.RegistrarSalidaAsync(DateOnly.FromDateTime(_fecha!.Value), _agencia!.Id, _toner!.Toner.Id, _cantidad, _observacion);
+            var texto = $"Salida registrada · {_cantidad} × {_toner.Toner.Codigo} → {_agencia.Nombre}";
+            Snackbar.Add(texto, Severity.Success, o =>
+            {
+                o.Action = "Deshacer";
+                o.ActionColor = Color.Primary;
+                o.OnClick = _ => DeshacerAsync(mov.Id);
+            });
+
+            _resaltado = mov.Id;
+            _toner = null;
+            _cantidad = 1;
+            _observacion = null;
+            if (!otra) _agencia = null;
+
+            await CargarStockAsync();
+            _ultimas = await Movimientos.UltimasSalidasAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _guardando = false;
+        }
+    }
+
+    private async Task DeshacerAsync(int id)
+    {
+        await Movimientos.EliminarAsync(id);
+        Snackbar.Add("Salida eliminada", Severity.Info);
+        await CargarStockAsync();
+        _ultimas = await Movimientos.UltimasSalidasAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+}

@@ -1,9 +1,143 @@
 ﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject InventarioService Inventario
+@inject EventosInventario Eventos
 
-@Body
+<MudThemeProvider Theme="_tema" IsDarkMode="_oscuro == true" />
+<MudPopoverProvider />
+<MudDialogProvider MaxWidth="MaxWidth.Small" FullWidth="true" CloseOnEscapeKey="true" BackdropClick="true" />
+<MudSnackbarProvider />
+
+<div class="app @(_oscuro switch { true => "tema-oscuro", false => "tema-claro", null => "" }) @(_menuAbierto ? "menu-abierto" : "")">
+    <aside class="sidebar glass">
+        <a href="" class="brand" @onclick="CerrarMenu">
+            <img src="favicon.svg" alt="" class="brand-icon" />
+            <div>
+                <div class="brand-title">Control de Tóner</div>
+                <div class="brand-sub">Sistemas · FAFIDESS</div>
+            </div>
+        </a>
+
+        <nav class="nav">
+            @foreach (var grupo in Menu)
+            {
+                <div class="nav-group">@grupo.Titulo</div>
+                @foreach (var item in grupo.Items)
+                {
+                    <NavLink class="nav-item" href="@item.Ruta" Match="@(item.Ruta == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)" @onclick="CerrarMenu">
+                        <MudIcon Icon="@item.Icono" Size="Size.Small" />
+                        <span>@item.Texto</span>
+                        @if (item.ConAlertas && _alertas > 0)
+                        {
+                            <span class="nav-badge" title="Tóner en o bajo el mínimo">@_alertas</span>
+                        }
+                    </NavLink>
+                }
+            }
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="segmented" role="group" aria-label="Tema">
+                <button class="@(_oscuro == false ? "activo" : "")" @onclick="() => CambiarTema(false)" title="Modo claro">
+                    <MudIcon Icon="@Icons.Material.Rounded.LightMode" Size="Size.Small" /> Claro
+                </button>
+                <button class="@(_oscuro == true ? "activo" : "")" @onclick="() => CambiarTema(true)" title="Modo oscuro">
+                    <MudIcon Icon="@Icons.Material.Rounded.DarkMode" Size="Size.Small" /> Oscuro
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <header class="topbar glass">
+        <button class="icon-btn" @onclick="() => _menuAbierto = !_menuAbierto" aria-label="Menú">
+            <MudIcon Icon="@Icons.Material.Rounded.Menu" />
+        </button>
+        <span class="topbar-title">Control de Tóner</span>
+        @if (_alertas > 0)
+        {
+            <a href="pedido" class="nav-badge">@_alertas</a>
+        }
+    </header>
+    <div class="scrim" @onclick="CerrarMenu"></div>
+
+    <main class="content">
+        <div class="page" @key="RutaActual">
+            @Body
+        </div>
+    </main>
+</div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
+    Ocurrió un error inesperado.
+    <a href="." class="reload">Recargar</a>
+    <span class="dismiss">✕</span>
 </div>
+
+@code {
+    private sealed record ItemMenu(string Texto, string Ruta, string Icono, bool ConAlertas = false);
+    private sealed record GrupoMenu(string Titulo, ItemMenu[] Items);
+
+    private static readonly GrupoMenu[] Menu =
+    [
+        new("Inventario",
+        [
+            new("Stock actual", "", Icons.Material.Rounded.Inventory2, ConAlertas: true),
+            new("Registrar salida", "salida", Icons.Material.Rounded.NorthEast),
+            new("Registrar entrada", "entrada", Icons.Material.Rounded.SouthWest),
+            new("Conteo físico", "conteo", Icons.Material.Rounded.FactCheck),
+            new("Movimientos", "movimientos", Icons.Material.Rounded.SwapVert),
+        ]),
+        new("Reportes",
+        [
+            new("Reporte mensual", "reporte", Icons.Material.Rounded.CalendarMonth),
+            new("Pedido sugerido", "pedido", Icons.Material.Rounded.ShoppingCart, ConAlertas: true),
+        ]),
+        new("Configuración",
+        [
+            new("Catálogos", "catalogo", Icons.Material.Rounded.Category),
+        ]),
+    ];
+
+    private readonly MudTheme _tema = Tema.Crear();
+    // null hasta leer la preferencia en el navegador: mientras tanto manda la clase que puso el script de <head>.
+    private bool? _oscuro;
+    private bool _menuAbierto;
+    private int _alertas;
+
+    private string RutaActual => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
+
+    protected override async Task OnInitializedAsync()
+    {
+        Eventos.Cambio += AlCambiarInventario;
+        _alertas = await Inventario.ContarAlertasAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var oscuro = await JS.InvokeAsync<bool>("ct.temaOscuro");
+        if (oscuro != _oscuro)
+        {
+            _oscuro = oscuro;
+            StateHasChanged();
+        }
+    }
+
+    private async Task CambiarTema(bool oscuro)
+    {
+        _oscuro = oscuro;
+        await JS.InvokeVoidAsync("ct.guardarTema", oscuro);
+    }
+
+    private void CerrarMenu() => _menuAbierto = false;
+
+    private void AlCambiarInventario() => _ = InvokeAsync(async () =>
+    {
+        _alertas = await Inventario.ContarAlertasAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose() => Eventos.Cambio -= AlCambiarInventario;
+}

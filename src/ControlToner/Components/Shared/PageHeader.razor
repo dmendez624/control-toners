@@ -1,0 +1,21 @@
+<PageTitle>@Titulo · Control de Tóner</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@Titulo</h1>
+        @if (!string.IsNullOrEmpty(Subtitulo))
+        {
+            <div class="page-subtitle">@Subtitulo</div>
+        }
+    </div>
+    @if (ChildContent is not null)
+    {
+        <div class="page-actions">@ChildContent</div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Titulo { get; set; } = "";
+    [Parameter] public string? Subtitulo { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

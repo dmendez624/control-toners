@@ -1,0 +1,16 @@
+@switch (Estado)
+{
+    case EstadoStock.Agotado:
+        <span class="pill pill-agotado">Agotado</span>
+        break;
+    case EstadoStock.Bajo:
+        <span class="pill pill-bajo">Bajo mínimo</span>
+        break;
+    default:
+        <span class="pill pill-ok">OK</span>
+        break;
+}
+
+@code {
+    [Parameter] public EstadoStock Estado { get; set; }
+}

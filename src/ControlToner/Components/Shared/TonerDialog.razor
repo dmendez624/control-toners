@@ -1,0 +1,111 @@
+@inject CatalogoService Catalogo
+
+<MudDialog>
+    <TitleContent>@(_t.Id == 0 ? "Nuevo tóner" : "Editar tóner")</TitleContent>
+    <DialogContent>
+        <div class="grid grid-3">
+            <div class="field">
+                <span class="field-label">Código</span>
+                <MudTextField T="string" @bind-Value="_t.Codigo" Placeholder="W1510A" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            </div>
+            <div class="field" style="margin-top:0">
+                <span class="field-label">Modelo</span>
+                <MudTextField T="string" @bind-Value="_t.Modelo" Placeholder="151A" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            </div>
+            <div class="field" style="margin-top:0">
+                <span class="field-label">Marca</span>
+                <MudTextField T="string" @bind-Value="_t.Marca" Placeholder="HP" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            </div>
+        </div>
+        <div class="grid grid-2" style="margin-top:18px">
+            <div class="field">
+                <span class="field-label">Color</span>
+                <div class="chips" style="margin-top:0">
+                    @foreach (var c in Enum.GetValues<ColorToner>())
+                    {
+                        <button type="button" class="chip @(_t.Color == c ? "activo" : "")" @onclick="() => _t.Color = c">
+                            @if (c != ColorToner.NoAplica) { <ColorDot Color="c" Pequeno="true" /> }
+                            @(c == ColorToner.NoAplica ? "N/A" : c.ToString())
+                        </button>
+                    }
+                </div>
+            </div>
+            <div class="field" style="margin-top:0">
+                <span class="field-label">Tipo</span>
+                <div class="segmented">
+                    @foreach (var tipo in Enum.GetValues<TipoSuministro>())
+                    {
+                        <button type="button" class="@(_t.Tipo == tipo ? "activo" : "")" @onclick="() => _t.Tipo = tipo">@(tipo == TipoSuministro.Toner ? "Tóner" : tipo.ToString())</button>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="field">
+            <span class="field-label">Nombre (aparece en el reporte mensual)</span>
+            <MudTextField T="string" @bind-Value="_t.Nombre" Placeholder="CARTUCHO NEGRO HP 4003 (W1510A)" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        </div>
+        <div class="field">
+            <span class="field-label">Descripción para el pedido</span>
+            <MudTextField T="string" @bind-Value="_t.DescripcionPedido" Placeholder="Cartucho Negro HP LaserJet Pro 4003/4103 (151A - W1510A)" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        </div>
+        <div class="field">
+            <span class="field-label">Impresoras compatibles</span>
+            <MudTextField T="string" @bind-Value="_t.ImpresorasCompatibles" Variant="Variant.Outlined" Margin="Margin.Dense" Lines="2" />
+        </div>
+        <div class="grid grid-3" style="margin-top:18px">
+            <div class="field">
+                <span class="field-label">Stock mínimo</span>
+                <Stepper @bind-Valor="_t.StockMinimo" Minimo="0" />
+            </div>
+            <div class="field" style="margin-top:0">
+                <span class="field-label">Stock objetivo</span>
+                <Stepper @bind-Valor="_t.StockObjetivo" Minimo="0" />
+            </div>
+            <div class="field" style="margin-top:0">
+                <span class="field-label">Activo</span>
+                <MudSwitch T="bool" @bind-Value="_t.Activo" Color="Color.Success" />
+            </div>
+        </div>
+        <div class="field-hint" style="margin-top:10px">Alerta cuando el stock llega al mínimo; el pedido sugerido completa hasta el objetivo.</div>
+        @if (_error is not null)
+        {
+            <div class="field-hint warn" style="margin-top:10px">@_error</div>
+        }
+    </DialogContent>
+    <DialogActions>
+        <button class="btn btn-gray" @onclick="() => Dialogo.Cancel()">Cancelar</button>
+        <button class="btn btn-primary" @onclick="GuardarAsync">Guardar</button>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialogo { get; set; } = null!;
+    [Parameter] public Toner? Toner { get; set; }
+
+    private Toner _t = new();
+    private string? _error;
+
+    protected override void OnInitialized()
+    {
+        // Se edita una copia para no tocar la lista si se cancela.
+        _t = Toner is null ? new Toner { StockMinimo = 2, StockObjetivo = 6 } : new Toner
+        {
+            Id = Toner.Id, Codigo = Toner.Codigo, Modelo = Toner.Modelo, Marca = Toner.Marca, Color = Toner.Color, Tipo = Toner.Tipo,
+            Nombre = Toner.Nombre, DescripcionPedido = Toner.DescripcionPedido, ImpresorasCompatibles = Toner.ImpresorasCompatibles,
+            StockMinimo = Toner.StockMinimo, StockObjetivo = Toner.StockObjetivo, Activo = Toner.Activo
+        };
+    }
+
+    private async Task GuardarAsync()
+    {
+        try
+        {
+            await Catalogo.GuardarTonerAsync(_t);
+            Dialogo.Close(DialogResult.Ok(true));
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+    }
+}
