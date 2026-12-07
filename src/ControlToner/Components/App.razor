@@ -22,11 +22,13 @@
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["ControlToner.styles.css"]" />
     <ImportMap />
-    <HeadOutlet @rendermode="InteractiveServer" />
+    <HeadOutlet @rendermode="_modo" />
 </head>
 
 <body>
-    <Routes @rendermode="InteractiveServer" />
+    @* Fondo estático mientras conecta Blazor (se oculta solo cuando aparece .app; ver app.css). *@
+    <div id="arranque" aria-hidden="true"><div class="arranque-menu"></div></div>
+    <Routes @rendermode="_modo" />
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
     <script src="@Assets["_content/MudBlazor/MudBlazor.min.js"]"></script>
@@ -34,3 +36,9 @@
 </body>
 
 </html>
+
+@code {
+    // Sin prerender: cada pantalla se pinta una sola vez ya con sus datos. Con prerender, Blazor dibujaba la página
+    // en el servidor y al conectar la borraba y volvía a mostrar el esqueleto de carga (se veía un parpadeo).
+    private static readonly IComponentRenderMode _modo = new InteractiveServerRenderMode(prerender: false);
+}

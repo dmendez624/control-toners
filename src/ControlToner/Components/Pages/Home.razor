@@ -11,7 +11,7 @@
 
 @if (_items is null)
 {
-    <div class="grid grid-4">
+    <div class="grid grid-4 esqueleto">
         @for (var i = 0; i < 4; i++)
         {
             <div class="stat"><MudSkeleton Width="60%" /><MudSkeleton Height="40px" Width="40%" /></div>
@@ -65,9 +65,9 @@ else
     <div class="filtros">
         <label class="search">
             <MudIcon Icon="@Icons.Material.Rounded.Search" />
-            <input placeholder="Buscar tóner, código o impresora" @bind="_buscar" @bind:event="oninput" />
+            <input placeholder="Buscar tóner o impresora" @bind="_buscar" @bind:event="oninput" />
         </label>
-        <div class="segmented" style="min-width:300px">
+        <div class="segmented" style="min-width:300px;--seg-n:3;--seg-i:@(_filtro)">
             <button class="@(_filtro == 0 ? "activo" : "")" @onclick="() => _filtro = 0">Todos</button>
             <button class="@(_filtro == 1 ? "activo" : "")" @onclick="() => _filtro = 1">Bajo mínimo</button>
             <button class="@(_filtro == 2 ? "activo" : "")" @onclick="() => _filtro = 2">Por marca</button>

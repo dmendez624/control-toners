@@ -21,7 +21,7 @@
 
 @if (_reporte is null)
 {
-    <div class="card"><MudSkeleton Height="320px" SkeletonType="SkeletonType.Rectangle" /></div>
+    <div class="card esqueleto"><MudSkeleton Height="320px" SkeletonType="SkeletonType.Rectangle" /></div>
 }
 else
 {
@@ -33,7 +33,7 @@ else
     </div>
 
     <div style="margin:28px 0 14px;max-width:460px">
-        <div class="segmented">
+        <div class="segmented" style="--seg-n:3;--seg-i:@(_vista)">
             <button class="@(_vista == 0 ? "activo" : "")" @onclick="() => _vista = 0">Control de tóner</button>
             <button class="@(_vista == 1 ? "activo" : "")" @onclick="() => _vista = 1">Resumen</button>
             <button class="@(_vista == 2 ? "activo" : "")" @onclick="() => _vista = 2">Por agencia</button>

@@ -119,3 +119,15 @@ Reporte mensual · Pedido sugerido · Catálogos (Tóner, Agencias).
   cierran solos (`RequireInteraction` es true si hay Action; se fija `false` global y en Salida). Salida muestra un
   solo aviso a la vez (quita el anterior).
 - Tema de MudBlazor personalizado + CSS propio; que **no** se vea como Material por defecto.
+- **Sin prerender** (`InteractiveServerRenderMode(prerender: false)` en App.razor): con prerender Blazor pintaba la
+  página, la borraba al conectar y mostraba el esqueleto otra vez (parpadeo medido). `#arranque` (estático) cubre
+  el instante de conexión; MainLayout lee el tema por JS en `OnInitializedAsync` y no pinta nada hasta saberlo.
+- Tokens de movimiento en `:root` (app.css): `--ease` (ease-out largo), `--ease-spring`, `--t-press` (70 ms al
+  presionar), `--t-fast`, `--t`, `--t-slow`; alturas `--control-h` (42) y `--toolbar-h` (36). Patrón de toque:
+  `:active { transform: scale(.96); transition-duration: var(--t-press) }` y vuelta con resorte.
+- Control segmentado: la píldora es `.segmented::before`; cada uso declara `style="--seg-n:N;--seg-i:@(índice)"`.
+- Esqueletos de carga con clase `.esqueleto`: solo se ven si los datos tardan > 220 ms.
+- Deshabilitado = gris neutro (`--fill-2` / `--text-3`), nunca el acento lavado.
+- Movimientos: los filtros se aplican al cambiar (`@bind-Value:after`), sin botón «Filtrar».
+- Para revisar el diseño sin tocar datos reales: restaurar un respaldo como `ControlToner_Diseno` y correr la app
+  con `--ConnectionStrings:ControlToner=...Database=ControlToner_Diseno...` en otro puerto.

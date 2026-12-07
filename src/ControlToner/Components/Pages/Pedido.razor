@@ -13,7 +13,7 @@
 
 @if (_lineas is null)
 {
-    <div class="card"><MudSkeleton Height="320px" SkeletonType="SkeletonType.Rectangle" /></div>
+    <div class="card esqueleto"><MudSkeleton Height="320px" SkeletonType="SkeletonType.Rectangle" /></div>
 }
 else
 {
@@ -24,7 +24,7 @@ else
     </div>
 
     <div style="margin:28px 0 14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
-        <div class="segmented" style="min-width:320px">
+        <div class="segmented" style="min-width:320px;--seg-n:2;--seg-i:@(_todos ? 1 : 0)">
             <button class="@(!_todos ? "activo" : "")" @onclick="() => _todos = false">Para pedir</button>
             <button class="@(_todos ? "activo" : "")" @onclick="() => _todos = true">Todos los tóner</button>
         </div>

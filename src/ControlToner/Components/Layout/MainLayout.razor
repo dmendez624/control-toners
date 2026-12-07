@@ -5,6 +5,9 @@
 @inject InventarioService Inventario
 @inject EventosInventario Eventos
 
+@* Hasta saber el tema (un viaje a JS) no se pinta nada: se ve el fondo estático de #arranque, sin destellos. *@
+@if (_oscuro is not null)
+{
 <MudThemeProvider Theme="_tema" IsDarkMode="_oscuro == true" />
 <MudPopoverProvider />
 <MudDialogProvider MaxWidth="MaxWidth.Small" FullWidth="true" CloseOnEscapeKey="true" BackdropClick="true" />
@@ -39,7 +42,7 @@
         </nav>
 
         <div class="sidebar-footer">
-            <div class="segmented" role="group" aria-label="Tema">
+            <div class="segmented" role="group" aria-label="Tema" style="--seg-n:2;--seg-i:@(_oscuro == true ? 1 : 0)">
                 <button class="@(_oscuro == false ? "activo" : "")" @onclick="() => CambiarTema(false)" title="Modo claro">
                     <MudIcon Icon="@Icons.Material.Rounded.LightMode" Size="Size.Small" /> Claro
                 </button>
@@ -68,6 +71,7 @@
         </div>
     </main>
 </div>
+}
 
 <div id="blazor-error-ui" data-nosnippet>
     Ocurrió un error inesperado.
@@ -111,24 +115,16 @@
     protected override async Task OnInitializedAsync()
     {
         Eventos.Cambio += AlCambiarInventario;
+        // Sin prerender, JS ya está disponible aquí: el primer pintado sale con el tema correcto (sin destello claro/oscuro).
+        _oscuro = await JS.InvokeAsync<bool>("ct.temaOscuro");
         _alertas = await Inventario.ContarAlertasAsync();
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!firstRender) return;
-        var oscuro = await JS.InvokeAsync<bool>("ct.temaOscuro");
-        if (oscuro != _oscuro)
-        {
-            _oscuro = oscuro;
-            StateHasChanged();
-        }
     }
 
     private async Task CambiarTema(bool oscuro)
     {
+        if (oscuro == _oscuro) return;
+        await JS.InvokeVoidAsync("ct.guardarTema", oscuro); // primero el cruce suave, luego el cambio de colores
         _oscuro = oscuro;
-        await JS.InvokeVoidAsync("ct.guardarTema", oscuro);
     }
 
     private void CerrarMenu() => _menuAbierto = false;

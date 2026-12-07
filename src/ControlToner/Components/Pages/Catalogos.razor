@@ -10,9 +10,9 @@
 </PageHeader>
 
 <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
-    <div class="segmented" style="min-width:260px">
-        <button class="@(_vista == 0 ? "activo" : "")" @onclick="() => _vista = 0">Tóner (@_toners.Count)</button>
-        <button class="@(_vista == 1 ? "activo" : "")" @onclick="() => _vista = 1">Agencias (@_agencias.Count)</button>
+    <div class="segmented" style="min-width:260px;--seg-n:2;--seg-i:@(_vista)">
+        <button class="@(_vista == 0 ? "activo" : "")" @onclick="() => _vista = 0">Tóner@(_listo ? $" ({_toners.Count})" : "")</button>
+        <button class="@(_vista == 1 ? "activo" : "")" @onclick="() => _vista = 1">Agencias@(_listo ? $" ({_agencias.Count})" : "")</button>
     </div>
     <label class="search">
         <MudIcon Icon="@Icons.Material.Rounded.Search" />
@@ -21,7 +21,11 @@
     <MudSwitch T="bool" @bind-Value="_inactivos" Color="Color.Primary" Label="Mostrar inactivos" />
 </div>
 
-@if (_vista == 0)
+@if (!_listo)
+{
+    <div class="card esqueleto"><MudSkeleton Height="320px" SkeletonType="SkeletonType.Rectangle" /></div>
+}
+else if (_vista == 0)
 {
     var lista = _toners.Where(t => (_inactivos || t.Activo) && Ui.Coincide(_buscar, t.Codigo, t.Nombre, t.Modelo, t.Marca, t.ImpresorasCompatibles, t.Color.ToString())).ToList();
     <div class="card card-flat tabla-scroll aparece" @key="0">
@@ -87,6 +91,7 @@ else
     private int _vista;
     private string _buscar = "";
     private bool _inactivos;
+    private bool _listo;
 
     protected override async Task OnInitializedAsync() => await CargarAsync();
 
@@ -94,6 +99,7 @@ else
     {
         _toners = await Catalogo.TonersAsync();
         _agencias = await Catalogo.AgenciasAsync();
+        _listo = true;
     }
 
     private Task NuevoAsync() => _vista == 0 ? EditarTonerAsync(null) : EditarAgenciaAsync(null);

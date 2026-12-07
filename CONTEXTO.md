@@ -138,6 +138,7 @@ elección).
 | 27/11/2026 | `02f05cc` | Se quitó la Kyocera; los tóner eliminados ya no salen en el reporte si no tuvieron movimientos ese mes. |
 | 07/12/2026 | `a5161c1` | Corregido el botón **Deshacer** del aviso de salida, que se veía como un botón azul sin texto. |
 | 07/12/2026 | — | Los avisos de salida se cierran solos a los 6 segundos y ya no se acumulan. |
+| 07/12/2026 | — | Diseño pulido estilo Apple: sin parpadeo al cargar, respuesta inmediata al tocar, controles segmentados con píldora deslizante, alturas y colores consistentes, filtros de Movimientos automáticos. |
 
 ---
 

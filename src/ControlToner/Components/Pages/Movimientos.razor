@@ -10,15 +10,15 @@
     <div class="filtros" style="margin-bottom:0">
         <div class="field">
             <span class="field-label">Desde</span>
-            <MudDatePicker @bind-Date="_desde" DateFormat="dd/MM/yyyy" Culture="Ui.Es" Variant="Variant.Outlined" Margin="Margin.Dense" AutoClose="true" Clearable="true" FirstDayOfWeek="DayOfWeek.Monday" />
+            <MudDatePicker @bind-Date="_desde" @bind-Date:after="CargarAsync" DateFormat="dd/MM/yyyy" Culture="Ui.Es" Variant="Variant.Outlined" Margin="Margin.Dense" AutoClose="true" Clearable="true" FirstDayOfWeek="DayOfWeek.Monday" />
         </div>
         <div class="field">
             <span class="field-label">Hasta</span>
-            <MudDatePicker @bind-Date="_hasta" DateFormat="dd/MM/yyyy" Culture="Ui.Es" Variant="Variant.Outlined" Margin="Margin.Dense" AutoClose="true" Clearable="true" FirstDayOfWeek="DayOfWeek.Monday" />
+            <MudDatePicker @bind-Date="_hasta" @bind-Date:after="CargarAsync" DateFormat="dd/MM/yyyy" Culture="Ui.Es" Variant="Variant.Outlined" Margin="Margin.Dense" AutoClose="true" Clearable="true" FirstDayOfWeek="DayOfWeek.Monday" />
         </div>
         <div class="field" style="min-width:230px">
             <span class="field-label">Tóner</span>
-            <MudSelect T="int?" @bind-Value="_tonerId" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Placeholder="Todos" AnchorOrigin="Origin.BottomCenter">
+            <MudSelect T="int?" @bind-Value="_tonerId" @bind-Value:after="CargarAsync" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Placeholder="Todos" AnchorOrigin="Origin.BottomCenter">
                 @foreach (var t in _toners)
                 {
                     <MudSelectItem T="int?" Value="t.Id">@t.Codigo · @t.Nombre</MudSelectItem>
@@ -27,7 +27,7 @@
         </div>
         <div class="field" style="min-width:200px">
             <span class="field-label">Agencia</span>
-            <MudSelect T="int?" @bind-Value="_agenciaId" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Placeholder="Todas" AnchorOrigin="Origin.BottomCenter">
+            <MudSelect T="int?" @bind-Value="_agenciaId" @bind-Value:after="CargarAsync" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Placeholder="Todas" AnchorOrigin="Origin.BottomCenter">
                 @foreach (var a in _agencias)
                 {
                     <MudSelectItem T="int?" Value="a.Id">@a.Nombre</MudSelectItem>
@@ -36,20 +36,19 @@
         </div>
         <div class="field">
             <span class="field-label">Tipo</span>
-            <div class="segmented">
-                <button class="@(_tipo is null ? "activo" : "")" @onclick="() => _tipo = null">Todos</button>
-                <button class="@(_tipo == TipoMovimiento.Salida ? "activo" : "")" @onclick="() => _tipo = TipoMovimiento.Salida">Salidas</button>
-                <button class="@(_tipo == TipoMovimiento.Entrada ? "activo" : "")" @onclick="() => _tipo = TipoMovimiento.Entrada">Entradas</button>
-                <button class="@(_tipo == TipoMovimiento.Ajuste ? "activo" : "")" @onclick="() => _tipo = TipoMovimiento.Ajuste">Ajustes</button>
+            <div class="segmented" style="--seg-n:4;--seg-i:@(IndiceTipo)">
+                <button class="@(_tipo is null ? "activo" : "")" @onclick="() => FiltrarTipoAsync(null)">Todos</button>
+                <button class="@(_tipo == TipoMovimiento.Salida ? "activo" : "")" @onclick="() => FiltrarTipoAsync(TipoMovimiento.Salida)">Salidas</button>
+                <button class="@(_tipo == TipoMovimiento.Entrada ? "activo" : "")" @onclick="() => FiltrarTipoAsync(TipoMovimiento.Entrada)">Entradas</button>
+                <button class="@(_tipo == TipoMovimiento.Ajuste ? "activo" : "")" @onclick="() => FiltrarTipoAsync(TipoMovimiento.Ajuste)">Ajustes</button>
             </div>
         </div>
-        <button class="btn btn-primary" @onclick="CargarAsync" style="height:42px">Filtrar</button>
     </div>
 </div>
 
 @if (_lista is null)
 {
-    <div class="card"><MudSkeleton Height="300px" SkeletonType="SkeletonType.Rectangle" /></div>
+    <div class="card esqueleto"><MudSkeleton Height="320px" SkeletonType="SkeletonType.Rectangle" /></div>
 }
 else
 {
@@ -94,7 +93,7 @@ else
                         </td>
                         <td>@(m.Agencia?.Nombre ?? "—")</td>
                         <td class="r @(m.Efecto > 0 ? "pos" : "neg")">@(m.Efecto > 0 ? "+" : "−")@Math.Abs(m.Efecto)</td>
-                        <td class="muted small" style="max-width:280px">@(m.Referencia ?? m.Observacion)</td>
+                        <td class="muted small" style="max-width:280px"><div class="clamp-2" title="@(m.Referencia ?? m.Observacion)">@(m.Referencia ?? m.Observacion)</div></td>
                         <td class="r" style="white-space:nowrap">
                             @if (m.Tipo != TipoMovimiento.Ajuste)
                             {
@@ -131,6 +130,16 @@ else
         await CargarAsync();
     }
 
+    private int IndiceTipo => _tipo switch { TipoMovimiento.Salida => 1, TipoMovimiento.Entrada => 2, TipoMovimiento.Ajuste => 3, _ => 0 };
+
+    private async Task FiltrarTipoAsync(TipoMovimiento? tipo)
+    {
+        _tipo = tipo;
+        await CargarAsync();
+    }
+
+    // Los filtros se aplican al cambiar (sin botón «Filtrar»). La lista anterior se mantiene hasta que llega la nueva,
+    // así la tabla no se vacía ni parpadea.
     private async Task CargarAsync()
     {
         _lista = await Servicio.ListarAsync(new FiltroMovimientos

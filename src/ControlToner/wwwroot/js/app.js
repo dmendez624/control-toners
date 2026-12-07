@@ -24,8 +24,15 @@ window.ct = {
 
     guardarTema: function (oscuro) {
         localStorage.setItem('ct-tema', oscuro ? 'oscuro' : 'claro');
-        document.documentElement.classList.remove('pre-oscuro', 'pre-claro');
-        document.documentElement.classList.add(oscuro ? 'pre-oscuro' : 'pre-claro');
+        const html = document.documentElement;
+        // Cruce suave de colores (ver html.cambiando-tema en app.css); se omite si el usuario pidió menos movimiento.
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            html.classList.add('cambiando-tema');
+            clearTimeout(window.ct._temaTimer);
+            window.ct._temaTimer = setTimeout(() => html.classList.remove('cambiando-tema'), 320);
+        }
+        html.classList.remove('pre-oscuro', 'pre-claro');
+        html.classList.add(oscuro ? 'pre-oscuro' : 'pre-claro');
     },
 
     enfocar: function (selector) {

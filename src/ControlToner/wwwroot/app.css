@@ -17,10 +17,16 @@
     --radius: 12px;
     --radius-l: 18px;
     --radius-xl: 22px;
-    --ease: cubic-bezier(.2, .8, .2, 1);          /* salida suave tipo iOS */
-    --ease-spring: cubic-bezier(.34, 1.4, .64, 1); /* pequeño rebote */
-    --t-fast: 120ms;
+    /* Movimiento tipo iOS: entradas que desaceleran largo, resortes cortos, nada lineal. */
+    --ease: cubic-bezier(.22, 1, .36, 1);           /* ease-out "quint": arranca rápido, frena suave */
+    --ease-io: cubic-bezier(.65, 0, .35, 1);        /* ida y vuelta (cambios de estado) */
+    --ease-spring: cubic-bezier(.32, 1.25, .5, 1);  /* resorte con un rebote apenas visible */
+    --t-press: 70ms;     /* al presionar: inmediato */
+    --t-fast: 140ms;
     --t: 220ms;
+    --t-slow: 340ms;
+    --control-h: 42px;   /* altura común de botones e inputs */
+    --toolbar-h: 36px;   /* buscador y controles segmentados */
     --sidebar-w: 256px;
     --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 }
@@ -98,6 +104,30 @@ h1:focus { outline: none; }
 
 a { color: var(--accent); text-decoration: none; }
 
+/* Respuesta táctil inmediata: sin retardo de doble toque ni destello gris del navegador. */
+button, a, [role="button"], .clickable, .chip, .list-row.clickable {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Foco visible solo con teclado (anillo suave como en macOS). */
+button:focus-visible, a:focus-visible, .chip:focus-visible, input:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* Cambio de tema: cruce suave de colores durante 260 ms (la clase la pone app.js). */
+html.cambiando-tema *, html.cambiando-tema *::before, html.cambiando-tema *::after {
+    transition: background-color 260ms var(--ease-io), color 260ms var(--ease-io),
+                border-color 260ms var(--ease-io), fill 260ms var(--ease-io), box-shadow 260ms var(--ease-io) !important;
+}
+
+/* Pantalla de arranque (estática): mismo fondo y menú vacío mientras conecta Blazor, sin destellos. */
+#arranque { position: fixed; inset: 0; background: var(--bg); z-index: 0; }
+#arranque .arranque-menu { position: fixed; inset: 0 auto 0 0; width: var(--sidebar-w); background: var(--glass); border-right: 1px solid var(--glass-border); }
+body:has(.app) #arranque { display: none; }
+@media (max-width: 960px) { #arranque .arranque-menu { display: none; } }
+
 ::selection { background: var(--accent-ring); }
 
 .num { font-variant-numeric: tabular-nums; }
@@ -124,7 +154,7 @@ a { color: var(--accent); text-decoration: none; }
     padding: 20px 12px 16px;
     border-right: 1px solid var(--glass-border);
     z-index: 1200;
-    transition: transform var(--t) var(--ease);
+    transition: transform var(--t-slow) var(--ease), box-shadow var(--t-slow) var(--ease);
 }
 
 .brand {
@@ -167,12 +197,12 @@ a { color: var(--accent); text-decoration: none; }
     font-size: 14.5px;
     font-weight: 500;
     letter-spacing: -.01em;
-    transition: background var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+    transition: background-color var(--t-fast) var(--ease), transform var(--t-slow) var(--ease-spring);
 }
 
 .nav-item .mud-icon-root { color: var(--accent); font-size: 20px; }
 .nav-item:hover { background: var(--fill-2); }
-.nav-item:active { transform: scale(.98); }
+.nav-item:active { transform: scale(.97); transition-duration: var(--t-press); }
 
 .nav-item.active {
     background: var(--accent);
@@ -200,41 +230,59 @@ a { color: var(--accent); text-decoration: none; }
 
 .sidebar-footer { padding: 12px 4px 0; }
 
-/* Control segmentado (tipo UISegmentedControl) */
+/* Control segmentado (tipo UISegmentedControl).
+   La "píldora" blanca es un ::before que se desliza: el contenedor declara --seg-n (opciones) y --seg-i (activa). */
 .segmented {
-    display: flex;
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     padding: 2px;
+    height: var(--toolbar-h);
     border-radius: 9px;
     background: var(--fill);
-    gap: 2px;
+    isolation: isolate;
 }
 
+.segmented::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 2px;
+    bottom: 2px;
+    left: 2px;
+    width: calc((100% - 4px) / var(--seg-n, 2));
+    transform: translateX(calc(100% * var(--seg-i, 0)));
+    border-radius: 7px;
+    background: var(--card);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 1px 1px rgba(0, 0, 0, .04);
+    transition: transform var(--t-slow) var(--ease-spring);
+}
+
+.tema-oscuro .segmented::before, html.pre-oscuro .segmented::before { background: #636366; box-shadow: none; }
+.segmented[style*="--seg-i:-1"]::before { opacity: 0; }
+
 .segmented button {
-    flex: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
+    min-width: 0;
     border: 0;
     background: transparent;
     color: var(--text);
     font: 500 13px var(--font);
-    padding: 6px 10px;
+    padding: 0 12px;
     border-radius: 7px;
     cursor: pointer;
-    transition: background var(--t) var(--ease), box-shadow var(--t) var(--ease), transform var(--t-fast) var(--ease);
+    white-space: nowrap;
+    transition: transform var(--t-slow) var(--ease-spring), opacity var(--t-fast);
 }
 
 .segmented button .mud-icon-root { font-size: 16px; }
-.segmented button:active { transform: scale(.96); }
-
-.segmented button.activo {
-    background: var(--card);
-    box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 1px 1px rgba(0, 0, 0, .04);
-    font-weight: 600;
-}
-
-.tema-oscuro .segmented button.activo { background: #636366; }
+.segmented button:active { transform: scale(.95); transition-duration: var(--t-press); }
+.segmented button:not(.activo):hover { opacity: .7; }
+.segmented button.activo { font-weight: 600; }
 
 .topbar {
     display: none;
@@ -261,11 +309,12 @@ a { color: var(--accent); text-decoration: none; }
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background var(--t-fast), transform var(--t-fast) var(--ease);
+    transition: background-color var(--t-fast) var(--ease), transform var(--t-slow) var(--ease-spring);
 }
 
-.icon-btn:hover { background: var(--fill-2); }
-.icon-btn:active { transform: scale(.92); }
+.icon-btn:hover:not(:disabled) { background: var(--fill-2); }
+.icon-btn:active:not(:disabled) { transform: scale(.88); transition-duration: var(--t-press); }
+.icon-btn:disabled { color: var(--text-3); cursor: default; }
 
 .scrim { display: none; }
 
@@ -278,7 +327,7 @@ a { color: var(--accent); text-decoration: none; }
     max-width: 1120px;
     margin: 0 auto;
     padding: 40px 40px 96px;
-    animation: page-in 280ms var(--ease) both;
+    animation: page-in 300ms var(--ease) both;
 }
 
 @media (max-width: 960px) {
@@ -367,15 +416,15 @@ a { color: var(--accent); text-decoration: none; }
     display: flex;
     flex-direction: column;
     gap: 4px;
-    transition: transform var(--t) var(--ease), box-shadow var(--t) var(--ease);
+    transition: transform var(--t-slow) var(--ease-spring), box-shadow var(--t) var(--ease);
 }
 
 a.stat:hover { transform: translateY(-2px); box-shadow: var(--shadow-pop); }
-a.stat:active { transform: scale(.98); }
+a.stat:active { transform: scale(.98); transition-duration: var(--t-press); }
 
 .stat-label { font-size: 13px; color: var(--text-2); font-weight: 500; display: flex; align-items: center; gap: 6px; }
 .stat-value { font-size: 30px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--text); }
-.stat-hint { font-size: 12.5px; color: var(--text-3); }
+.stat-hint { font-size: 12.5px; color: var(--text-2); }
 .stat.rojo .stat-value { color: var(--red); }
 .stat.naranja .stat-value { color: var(--orange); }
 
@@ -388,7 +437,7 @@ a.stat:active { transform: scale(.98); }
     gap: 14px;
     padding: 12px 18px;
     position: relative;
-    transition: background var(--t-fast);
+    transition: background-color var(--t-fast) var(--ease);
 }
 
 .list-row + .list-row::before {
@@ -495,11 +544,11 @@ a.stat:active { transform: scale(.98); }
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: background var(--t-fast) var(--ease), color var(--t-fast), transform var(--t-fast) var(--ease);
+    transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform var(--t-slow) var(--ease-spring);
 }
 
 .chip:hover { background: var(--fill); }
-.chip:active { transform: scale(.95); }
+.chip:active { transform: scale(.94); transition-duration: var(--t-press); }
 .chip.activo { background: var(--accent); color: #fff; }
 
 /* Campo con etiqueta arriba (estilo formulario iOS) */
@@ -529,11 +578,11 @@ a.stat:active { transform: scale(.98); }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: background var(--t-fast), transform var(--t-fast) var(--ease);
+    transition: background-color var(--t-fast) var(--ease), transform var(--t-slow) var(--ease-spring);
 }
 
 .stepper button:hover:not(:disabled) { background: var(--card); box-shadow: var(--shadow); }
-.stepper button:active:not(:disabled) { transform: scale(.88); }
+.stepper button:active:not(:disabled) { transform: scale(.86); transition-duration: var(--t-press); }
 .stepper button:disabled { color: var(--text-3); cursor: default; }
 
 .stepper input {
@@ -562,31 +611,40 @@ a.stat:active { transform: scale(.98); }
     gap: 8px;
     border: 0;
     border-radius: 12px;
-    padding: 11px 20px;
+    height: var(--control-h);
+    padding: 0 20px;
     font: 600 15px var(--font);
     letter-spacing: -.01em;
     cursor: pointer;
-    transition: transform var(--t-fast) var(--ease), background var(--t-fast), opacity var(--t-fast), box-shadow var(--t);
-    -webkit-tap-highlight-color: transparent;
+    transition: transform var(--t-slow) var(--ease-spring), background-color var(--t-fast) var(--ease),
+                color var(--t-fast) var(--ease), box-shadow var(--t) var(--ease), filter var(--t-fast);
     white-space: nowrap;
+    user-select: none;
 }
 
-.btn:active:not(:disabled) { transform: scale(.97); }
-.btn:disabled { opacity: .4; cursor: default; }
+.btn:active:not(:disabled) { transform: scale(.96); transition-duration: var(--t-press); }
+/* Deshabilitado como en iOS: gris neutro (no el color de acento lavado, que parece activo). */
+.btn:disabled, .btn-primary:disabled, .btn-tinted:disabled, .btn-gray:disabled {
+    background: var(--fill-2);
+    color: var(--text-3);
+    box-shadow: none;
+    cursor: default;
+}
+.btn-plain:disabled { background: transparent; }
 .btn .mud-icon-root { font-size: 19px; }
 
 .btn-primary { background: var(--accent); color: #fff; }
-.btn-primary:hover:not(:disabled) { filter: brightness(1.06); box-shadow: 0 4px 14px var(--accent-ring); }
+.btn-primary:hover:not(:disabled) { filter: brightness(1.08); box-shadow: 0 4px 14px var(--accent-ring); }
 .btn-tinted { background: var(--accent-soft); color: var(--accent); }
 .btn-tinted:hover:not(:disabled) { background: var(--accent-ring); }
 .btn-gray { background: var(--fill-2); color: var(--text); }
 .btn-gray:hover:not(:disabled) { background: var(--fill); }
 .btn-danger { background: var(--red-soft); color: var(--red); }
-.btn-plain { background: transparent; color: var(--accent); padding: 8px 10px; }
+.btn-plain { background: transparent; color: var(--accent); padding: 0 10px; }
 .btn-plain:hover:not(:disabled) { background: var(--fill-2); }
 .btn-block { width: 100%; }
-.btn-lg { padding: 14px 22px; font-size: 16px; border-radius: 14px; }
-.btn-sm { padding: 6px 12px; font-size: 13.5px; border-radius: 9px; }
+.btn-lg { height: 50px; padding: 0 22px; font-size: 16px; border-radius: 14px; }
+.btn-sm { height: 32px; padding: 0 12px; font-size: 13.5px; border-radius: 9px; }
 .btn-icon { padding: 8px; border-radius: 10px; }
 
 .actions { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
@@ -610,10 +668,12 @@ a.stat:active { transform: scale(.98); }
     background: var(--card);
     border-radius: 12px;
     box-shadow: var(--shadow);
-    padding: 4px;
+    height: var(--control-h);
+    padding: 0 4px;
 }
 
-.mes-nav span { min-width: 150px; text-align: center; font-weight: 600; text-transform: capitalize; }
+.mes-nav span { min-width: 150px; text-align: center; font-weight: 600; text-transform: capitalize; font-variant-numeric: tabular-nums; }
+.mes-nav .icon-btn { width: 34px; height: 34px; }
 
 /* Tablas simples */
 .tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -634,7 +694,7 @@ a.stat:active { transform: scale(.98); }
 
 .tabla td { padding: 11px 16px; border-bottom: 1px solid var(--sep); vertical-align: middle; }
 .tabla tr:last-child td { border-bottom: 0; }
-.tabla tbody tr { transition: background var(--t-fast); }
+.tabla tbody tr { transition: background-color var(--t-fast) var(--ease); }
 .tabla tbody tr:hover { background: var(--fill-2); }
 .tabla .r { text-align: right; font-variant-numeric: tabular-nums; }
 .tabla .c { text-align: center; }
@@ -646,21 +706,24 @@ a.stat:active { transform: scale(.98); }
 .neg { color: var(--red); font-weight: 600; }
 .muted { color: var(--text-2); }
 .small { font-size: 13px; }
+/* Texto largo recortado a 2 líneas (el completo va en title). */
+.clamp-2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .mono { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; font-size: 12.5px; letter-spacing: 0; }
 
 .filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px; }
 .filtros > .field { margin: 0; min-width: 170px; }
 .filtros > .field + .field { margin: 0; }
+.filtros .segmented { height: var(--control-h); }
 
 .search {
     display: flex;
     align-items: center;
     gap: 8px;
     background: var(--fill-2);
-    border-radius: 10px;
+    border-radius: 9px;
     padding: 0 12px;
-    height: 38px;
-    min-width: 240px;
+    height: var(--toolbar-h);
+    min-width: 280px;
     color: var(--text-2);
 }
 
@@ -677,20 +740,21 @@ a.stat:active { transform: scale(.98); }
 .search .mud-icon-root { font-size: 18px; }
 
 /* ---------- Animaciones ---------- */
+/* Regla general: solo opacity/transform (no causan relayout), entradas de 6–8 px, 240–340 ms, ease-out largo. */
 @keyframes page-in {
-    from { opacity: 0; transform: translateY(10px); }
+    from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: none; }
 }
 
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
 @keyframes slide-up {
-    from { opacity: 0; transform: translateY(8px); }
+    from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: none; }
 }
 
 @keyframes slide-down {
-    from { opacity: 0; transform: translateY(-8px); }
+    from { opacity: 0; transform: translateY(-6px); }
     to { opacity: 1; transform: none; }
 }
 
@@ -706,21 +770,29 @@ a.stat:active { transform: scale(.98); }
     100% { background: transparent; }
 }
 
-/* Lista escalonada: el elemento define --i (índice) */
+/* Lista escalonada: el elemento define --i (índice). Tope de 10 pasos para que nada tarde más de ~0,5 s. */
 .stagger > * {
-    animation: slide-up 300ms var(--ease) both;
-    animation-delay: calc(min(var(--i, 0), 14) * 22ms);
+    animation: slide-up var(--t-slow) var(--ease) both;
+    animation-delay: calc(min(var(--i, 0), 10) * 18ms);
 }
 
 .nuevo { animation: resaltar 1400ms var(--ease) both; }
-.aparece { animation: slide-up 260ms var(--ease) both; }
+.aparece { animation: slide-up 280ms var(--ease) both; }
+
+/* Esqueleto de carga: solo se ve si los datos tardan más de 220 ms (en red rápida nunca aparece). */
+.esqueleto { animation: fade-in var(--t) var(--ease) 220ms both; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 1ms !important;
         animation-delay: 0ms !important;
         transition-duration: 1ms !important;
+        scroll-behavior: auto !important;
     }
+    .btn:active, .chip:active, .icon-btn:active, .nav-item:active, a.stat:active,
+    .stepper button:active, .segmented button:active, .mud-button-root:active { transform: none !important; }
+    a.stat:hover { transform: none; }
+    .esqueleto { animation: none; }
 }
 
 /* ============================================================================
@@ -800,8 +872,8 @@ a.stat:active { transform: scale(.98); }
 }
 
 /* Botones Mud (en message boxes y diálogos) */
-.mud-button-root { border-radius: 11px !important; letter-spacing: -.01em; transition: transform var(--t-fast) var(--ease), background var(--t-fast) !important; }
-.mud-button-root:active { transform: scale(.97); }
+.mud-button-root { border-radius: 11px !important; letter-spacing: -.01em; transition: transform var(--t-slow) var(--ease-spring), background-color var(--t-fast) var(--ease) !important; }
+.mud-button-root:active:not(:disabled) { transform: scale(.96); transition-duration: var(--t-press) !important; }
 .mud-button-filled { box-shadow: none !important; }
 .mud-button-text.mud-button-text-primary:hover { background: var(--accent-soft) !important; }
 
@@ -910,4 +982,5 @@ a.stat:active { transform: scale(.98); }
     .search { min-width: 0; flex: 1; }
     .segmented { min-width: 0 !important; width: 100%; }
     .mes-nav span { min-width: 120px; }
+    .filtros > .field { flex: 1 1 100%; min-width: 0 !important; }
 }
