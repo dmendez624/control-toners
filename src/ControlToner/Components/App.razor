@@ -5,7 +5,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <base href="/" />
+    @* "/" en local, "/toner/" en el servidor: todas las rutas de la app son relativas a este base. *@
+    <base href="@BaseHref" />
     <title>Control de Tóner</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <script>
@@ -38,6 +39,10 @@
 </html>
 
 @code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+
+    private string BaseHref => HttpContext.Request.PathBase.Value?.TrimEnd('/') + "/";
+
     // Sin prerender: cada pantalla se pinta una sola vez ya con sus datos. Con prerender, Blazor dibujaba la página
     // en el servidor y al conectar la borraba y volvía a mostrar el esqueleto de carga (se veía un parpadeo).
     private static readonly IComponentRenderMode _modo = new InteractiveServerRenderMode(prerender: false);

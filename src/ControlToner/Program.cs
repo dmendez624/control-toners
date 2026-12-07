@@ -55,6 +55,17 @@ if (args.Contains("--importar"))
     return await ImportadorSeed.EjecutarAsync(dbf, ruta, confirmado: args.Contains("--si"));
 }
 
+// Ruta base: en el servidor la app vive en /toner (http://fafidess-cloud.iso.com.gt/toner). IIS ya entrega la ruta
+// base de la aplicación, pero se configura también aquí ("PathBase" en appsettings.Production.json) para que funcione
+// igual detrás de cualquier proxy. En local no se configura y la app sigue en la raíz (http://localhost:5171/).
+// Debe ir antes de UseRouting: por eso UseRouting se llama explícito.
+var rutaBase = app.Configuration["PathBase"];
+if (!string.IsNullOrWhiteSpace(rutaBase) && rutaBase != "/")
+{
+    app.UsePathBase("/" + rutaBase.Trim('/'));
+}
+app.UseRouting();
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);

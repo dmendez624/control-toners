@@ -4,7 +4,8 @@
 - Control de inventario de tóner/cartuchos/cintas del área de Sistemas de FAFIDESS:
   conteos físicos, salidas por agencia, entradas por pedido y pedidos sugeridos.
 - Reemplaza el Excel mensual "CONTROL DE TONER MES X".
-- App **local, un solo usuario** (sin login, sin despliegue en servidor).
+- Un solo usuario, **sin login**. Nació local; se despliega en FAFIDESS-CLOUD (ver "Producción" y DESPLIEGUE.md),
+  con acceso restringido por IP a la central.
 - Idioma: toda la UI, los mensajes y los commits van en **español**.
 
 ## Stack (todo gratuito)
@@ -107,6 +108,27 @@ Reporte mensual · Pedido sugerido · Catálogos (Tóner, Agencias).
   10/09–24/11/2026), conteo #1 con 18 tóner y 17 ajustes; stock total 183.
 - Los Excel de esta carpeta se borran solo cuando el usuario confirme que los datos cuadran; antes se
   verifica que estén en `..\ARCHIVOS MESES\` (el del inventario no está: copiarlo primero a `..\ARCHIVOS MESES\Noviembre\`).
+
+## Producción (FAFIDESS-CLOUD) — guía completa en DESPLIEGUE.md
+- App: IIS en **172.16.8.10**, aplicación `/toner` (http://fafidess-cloud.iso.com.gt/toner) con grupo propio `toner`
+  "Sin código administrado"; .NET 10 Hosting Bundle. **No tocar** tickets, tickets-api, Fafidess_Adm, Fafidess_Opr.
+- Base: SQL Server 2022 en **172.16.8.20**, `ControlToner` restaurada del `.bak` de la PC (nunca `--importar`);
+  login SQL `login_toner` con db_datareader + db_datawriter + db_ddladmin (las migraciones corren al iniciar).
+- El despliegue lo hace el usuario a mano por escritorio remoto; Claude no tiene acceso a los servidores.
+- Respaldos siempre en `C:\Respaldos\toner` (en cada servidor), nunca dentro de wwwroot.
+- Ruta base: `"PathBase"` en configuración → `UsePathBase` antes de `UseRouting` (explícito en Program.cs); `<base href>`
+  sale de `Request.PathBase`. En local no hay PathBase y la app sigue en `/`. Nunca usar rutas con `/` inicial.
+- `deploy/web.config`: ANCM in-process, WebSockets, `ipSecurity allowUnlisted="false"` con marcador `0.0.0.0` para la
+  IP pública de la central (cerrado por defecto) + localhost. Requiere desbloquear la sección ipSecurity en IIS.
+- `deploy/appsettings.Production.plantilla.json`: PathBase `/toner` y cadena con `__CONTRASEÑA__`. El empaquetado la
+  copia como `appsettings.Production.json`; ese nombre está en .gitignore (el real, con clave, solo vive en el servidor).
+- `Sql/`: 01 restaurar (respalda la existente antes de reemplazar, MOVE dinámico, dueño sa), 02 login (se niega a
+  correr con la clave de ejemplo, re-ejecutable), 03 verificar (EXECUTE AS LOGIN, prueba DDL con ROLLBACK).
+- `scripts/empaquetar.ps1` → `Escritorio\control-toner_DDMMAA.zip` (toner/ + Sql/ + DESPLIEGUE.md): publish Release
+  win-x64 dependiente del runtime, solo idioma es, sin `Data\Seed` (impide un `--importar` accidental) ni
+  appsettings.Development; arma el zip con "/" (el ZipFile de PS 5.1 escribe "\").
+- Probado el 07/12/2026: paquete real bajo `/toner` en Production con login SQL de permisos mínimos (Kestrel; IIS no
+  está en la PC): base href, WebSocket, escritura, PDF/Excel, enlaces directos, sin 404 ni errores de consola.
 
 ## Diseño
 - Moderno y minimalista, inspirado en iOS: mucho espacio en blanco, esquinas redondeadas, sombras suaves,

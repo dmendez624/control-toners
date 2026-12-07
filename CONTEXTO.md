@@ -9,6 +9,9 @@ agencias, entradas por pedido, conteos físicos, stock con alertas, reporte mens
 - Carpeta del proyecto: `Desktop\Diego Mendez\CONTROL-TONERS`
 - Código en GitHub: https://github.com/dmendez624/control-toners (rama `main`)
 - Base de datos: SQL Server Express de esta computadora (`.\SQLEXPRESS`), base **ControlToner**
+- **Producción (en preparación):** http://fafidess-cloud.iso.com.gt/toner. La app va en IIS en `172.16.8.10` y la
+  base en SQL Server 2022 en `172.16.8.20`. Solo se puede abrir desde la IP de la central. Paso a paso en
+  [DESPLIEGUE.md](DESPLIEGUE.md); el paquete se genera con `scripts\empaquetar.ps1`.
 
 ---
 
@@ -120,6 +123,8 @@ elección).
 2. Borrar los Excel de la carpeta del proyecto, cuando el usuario lo confirme. Antes, copiar
    `inventario-toners-2026-11-25 (1).xlsx` a `..\ARCHIVOS MESES\Noviembre\`, porque ahí no está. Los demás
    meses ya están en `..\ARCHIVOS MESES\`.
+3. Desplegar en FAFIDESS-CLOUD siguiendo [DESPLIEGUE.md](DESPLIEGUE.md) (lo hace el usuario por escritorio
+   remoto). Al terminar, dejar de usar la app local y cambiar el acceso directo a la URL del servidor.
 
 ---
 
@@ -138,7 +143,8 @@ elección).
 | 27/11/2026 | `02f05cc` | Se quitó la Kyocera; los tóner eliminados ya no salen en el reporte si no tuvieron movimientos ese mes. |
 | 07/12/2026 | `a5161c1` | Corregido el botón **Deshacer** del aviso de salida, que se veía como un botón azul sin texto. |
 | 07/12/2026 | — | Los avisos de salida se cierran solos a los 6 segundos y ya no se acumulan. |
-| 07/12/2026 | — | Diseño pulido estilo Apple: sin parpadeo al cargar, respuesta inmediata al tocar, controles segmentados con píldora deslizante, alturas y colores consistentes, filtros de Movimientos automáticos. |
+| 07/12/2026 | `82a66e1` | Diseño pulido estilo Apple: sin parpadeo al cargar, respuesta inmediata al tocar, controles segmentados con píldora deslizante, alturas y colores consistentes, filtros de Movimientos automáticos. |
+| 07/12/2026 | — | Empaquetado para producción: ruta `/toner`, `web.config` con restricción por IP, plantilla de configuración sin clave, scripts SQL (restaurar, `login_toner`, verificar), `empaquetar.ps1` y DESPLIEGUE.md. |
 
 ---
 

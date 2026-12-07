@@ -57,3 +57,8 @@ exports/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Despliegue: la configuración real del servidor (con clave), paquetes y respaldos nunca van a git.
+appsettings.Production.json
+*.zip
+*.bak
