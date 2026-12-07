@@ -37,6 +37,10 @@
 - Nueva migración: `dotnet ef migrations add <Nombre> --project src/ControlToner -o Data/Migrations`.
 - Pruebas: `dotnet test` (usan la BD `ControlToner_Pruebas`, se crea y se borra sola).
 - Re-importar datos iniciales (BORRA TODO): `dotnet run --project src/ControlToner -- --importar` (pide escribir SI).
+  **⚠️ NO usar ya**: desde el 30/11/2026 la BD tiene movimientos reales; correcciones de stock = Conteo físico.
+- Respaldo: `sqlcmd -S .SQLEXPRESS -E -Q "BACKUP DATABASE ControlToner TO DISK = N'ControlToner.bak' WITH COPY_ONLY, INIT"`
+  (queda en ...MSSQL16.SQLEXPRESSMSSQLBackup).
+- `CONTEXTO.md`: resumen completo del proyecto para el usuario (mantenerlo al día junto con este archivo).
 
 ## Estructura
 - `src/ControlToner/Data`: entidades, `AppDbContext`, migraciones, `Seed/` (seed.json + importador).
@@ -111,4 +115,5 @@ Reporte mensual · Pedido sugerido · Catálogos (Tóner, Agencias).
 - Animaciones rápidas y sutiles: transición entre páginas, botones que responden al clic (escala), listas con
   fade/slide escalonado, toasts de confirmación. Respetar `prefers-reduced-motion`.
 - Modo claro y oscuro (se recuerda la elección).
+- MudBlazor 9 dibuja la acción de los snackbars como botón relleno: usar `ActionVariant = Variant.Text`.
 - Tema de MudBlazor personalizado + CSS propio; que **no** se vea como Material por defecto.
