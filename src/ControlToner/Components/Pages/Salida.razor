@@ -160,6 +160,7 @@ else
             {
                 o.Action = "Deshacer";
                 o.ActionColor = Color.Primary;
+                o.ActionVariant = Variant.Text; // en MudBlazor 9 el predeterminado es relleno (texto invisible con nuestro CSS)
                 o.OnClick = _ => DeshacerAsync(mov.Id);
             });
 

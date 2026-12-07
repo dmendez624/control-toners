@@ -822,7 +822,16 @@ a.stat:active { transform: scale(.98); }
 .mud-snackbar .mud-snackbar-icon { color: var(--green) !important; }
 .mud-snackbar.mud-alert-filled-error .mud-snackbar-icon,
 .mud-snackbar.mud-alert-filled-warning .mud-snackbar-icon { color: var(--orange) !important; }
-.mud-snackbar .mud-button-root { color: var(--accent) !important; font-weight: 600; }
+.mud-snackbar .mud-button-root {
+    color: var(--accent) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 6px 12px;
+    min-width: 0;
+}
+.mud-snackbar .mud-button-root:hover { background: var(--accent-soft) !important; }
 .mud-snackbar-location-bottom-center { bottom: 28px !important; }
 
 /* Tabs */
