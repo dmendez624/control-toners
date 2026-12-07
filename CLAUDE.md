@@ -38,8 +38,8 @@
 - Pruebas: `dotnet test` (usan la BD `ControlToner_Pruebas`, se crea y se borra sola).
 - Re-importar datos iniciales (BORRA TODO): `dotnet run --project src/ControlToner -- --importar` (pide escribir SI).
   **⚠️ NO usar ya**: desde el 30/11/2026 la BD tiene movimientos reales; correcciones de stock = Conteo físico.
-- Respaldo: `sqlcmd -S .SQLEXPRESS -E -Q "BACKUP DATABASE ControlToner TO DISK = N'ControlToner.bak' WITH COPY_ONLY, INIT"`
-  (queda en ...MSSQL16.SQLEXPRESSMSSQLBackup).
+- Respaldo: `sqlcmd -S .\SQLEXPRESS -E -Q "BACKUP DATABASE ControlToner TO DISK = N'ControlToner.bak' WITH COPY_ONLY, INIT"`
+  (queda en `C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\`).
 - `CONTEXTO.md`: resumen completo del proyecto para el usuario (mantenerlo al día junto con este archivo).
 
 ## Estructura
