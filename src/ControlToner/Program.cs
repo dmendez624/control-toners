@@ -22,6 +22,7 @@ builder.Services.AddMudServices(c =>
 {
     c.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.BottomCenter;
     c.SnackbarConfiguration.ShowCloseIcon = false;
+    c.SnackbarConfiguration.RequireInteraction = false; // sin esto, los avisos con botón (ej. Deshacer) nunca se cierran
     c.SnackbarConfiguration.VisibleStateDuration = 2600;
     c.SnackbarConfiguration.ShowTransitionDuration = 180;
     c.SnackbarConfiguration.HideTransitionDuration = 180;

@@ -115,5 +115,7 @@ Reporte mensual · Pedido sugerido · Catálogos (Tóner, Agencias).
 - Animaciones rápidas y sutiles: transición entre páginas, botones que responden al clic (escala), listas con
   fade/slide escalonado, toasts de confirmación. Respetar `prefers-reduced-motion`.
 - Modo claro y oscuro (se recuerda la elección).
-- MudBlazor 9 dibuja la acción de los snackbars como botón relleno: usar `ActionVariant = Variant.Text`.
+- Snackbars con acción en MudBlazor 9: se dibujan como botón relleno (usar `ActionVariant = Variant.Text`) y no se
+  cierran solos (`RequireInteraction` es true si hay Action; se fija `false` global y en Salida). Salida muestra un
+  solo aviso a la vez (quita el anterior).
 - Tema de MudBlazor personalizado + CSS propio; que **no** se vea como Material por defecto.

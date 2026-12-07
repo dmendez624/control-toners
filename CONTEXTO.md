@@ -1,4 +1,4 @@
-# Control de Tóner — FAFIDESS · Sistemas
+﻿# Control de Tóner — FAFIDESS · Sistemas
 
 **Contexto completo del proyecto** (actualizado al 07/12/2026)
 
@@ -137,6 +137,7 @@ elección).
 | 27/11/2026 | `8b01358` | Reporte mensual exportable a **PDF**. |
 | 27/11/2026 | `02f05cc` | Se quitó la Kyocera; los tóner eliminados ya no salen en el reporte si no tuvieron movimientos ese mes. |
 | 07/12/2026 | `a5161c1` | Corregido el botón **Deshacer** del aviso de salida, que se veía como un botón azul sin texto. |
+| 07/12/2026 | — | Los avisos de salida se cierran solos a los 6 segundos y ya no se acumulan. |
 
 ---
 
@@ -174,7 +175,7 @@ elección).
 - **PDFsharp-MigraDoc está fijado en 6.2.4**, la última versión con licencia MIT. Desde la 6.5 la licencia es
   AGPL y la librería exige una licencia en tiempo de ejecución. No actualizar.
 - **Los `.ps1` deben guardarse en UTF-8 con BOM**: Windows PowerShell 5.1 rompe los acentos si no.
-- En MudBlazor 9, los botones de acción de los avisos se dibujan rellenos por defecto. Usar
-  `ActionVariant = Variant.Text`.
+- En MudBlazor 9, los avisos con botón de acción no se cierran solos y el botón sale relleno. Usar
+  `RequireInteraction = false` y `ActionVariant = Variant.Text`.
 - **Los Excel nunca se suben a git** (`*.xlsx` está en `.gitignore`).
 - `CLAUDE.md` contiene el mismo contexto en formato técnico para Claude Code.

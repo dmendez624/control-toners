@@ -125,6 +125,7 @@ else
     private string? _observacion;
     private bool _guardando;
     private int _resaltado;
+    private Snackbar? _aviso;
 
     private bool Valido => _agencia is not null && _toner is not null && _cantidad > 0 && _fecha is not null;
 
@@ -156,11 +157,15 @@ else
         {
             var mov = await Movimientos.RegistrarSalidaAsync(DateOnly.FromDateTime(_fecha!.Value), _agencia!.Id, _toner!.Toner.Id, _cantidad, _observacion);
             var texto = $"Salida registrada · {_cantidad} × {_toner.Toner.Codigo} → {_agencia.Nombre}";
-            Snackbar.Add(texto, Severity.Success, o =>
+            // Un solo aviso a la vez: el de la salida anterior se quita (se puede deshacer desde «Últimas salidas»).
+            if (_aviso is not null) Snackbar.Remove(_aviso);
+            _aviso = Snackbar.Add(texto, Severity.Success, o =>
             {
                 o.Action = "Deshacer";
                 o.ActionColor = Color.Primary;
                 o.ActionVariant = Variant.Text; // en MudBlazor 9 el predeterminado es relleno (texto invisible con nuestro CSS)
+                o.RequireInteraction = false;   // con Action, MudBlazor lo deja fijo hasta cerrarlo a mano
+                o.VisibleStateDuration = 6000;  // tiempo para arrepentirse
                 o.OnClick = _ => DeshacerAsync(mov.Id);
             });
 
