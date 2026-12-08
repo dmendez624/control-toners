@@ -36,6 +36,20 @@ public class CatalogoService(IDbContextFactory<AppDbContext> dbf, EventosInventa
         return agencias.OrderByDescending(a => uso.GetValueOrDefault(a.Id)).ThenBy(a => a.Nombre).ToList();
     }
 
+    /// <summary>Ids de los tóner que más ha pedido una agencia en los últimos meses (más unidades primero).</summary>
+    public async Task<List<int>> TonersMasPedidosAsync(int agenciaId, int meses = 6)
+    {
+        await using var db = await dbf.CreateDbContextAsync();
+        var desde = DateOnly.FromDateTime(DateTime.Today).AddMonths(-meses);
+        return await db.Movimientos
+            .Where(m => m.Tipo == TipoMovimiento.Salida && m.AgenciaId == agenciaId && m.Fecha >= desde)
+            .GroupBy(m => m.TonerId)
+            .Select(g => new { g.Key, Unidades = g.Sum(m => m.Cantidad), Ultima = g.Max(m => m.Fecha) })
+            .OrderByDescending(x => x.Unidades).ThenByDescending(x => x.Ultima)
+            .Select(x => x.Key)
+            .ToListAsync();
+    }
+
     public async Task GuardarTonerAsync(Toner t)
     {
         t.Codigo = t.Codigo.Trim().ToUpperInvariant();

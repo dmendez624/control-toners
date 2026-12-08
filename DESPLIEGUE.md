@@ -122,7 +122,7 @@ Permisos que recibe `login_toner`, solo en `ControlToner`:
 | Rol | Para qué |
 |---|---|
 | `db_datareader` | Leer los datos. |
-| `db_datawriter` | Registrar salidas, entradas y conteos, y editar catálogos. |
+| `db_datawriter` | Registrar y corregir salidas y entradas, y editar catálogos. |
 | `db_ddladmin` | Que la app aplique sola sus migraciones al iniciar. |
 
 No es dueño de la base ni administrador del servidor.
@@ -324,7 +324,8 @@ funciona.
 
 - [ ] **Desde una PC de la central**, http://fafidess-cloud.iso.com.gt/toner abre *Stock actual* con los
       mismos datos que tu PC.
-- [ ] Recorrer las pantallas: Salida, Entrada, Movimientos, Conteo, Reporte, Pedido y Catálogos.
+- [ ] Recorrer las pantallas: Salida, Entrada, Movimientos, Reporte, Pedido y Catálogos.
+- [ ] Abrir **http://fafidess-cloud.iso.com.gt/toner** (sin la barra final): debe pasar solo a `.../toner/`.
 - [ ] *Reporte mensual* → **Exportar a PDF** y **Exportar a Excel**: ambos descargan.
 - [ ] Registrar una salida de prueba → **Deshacer** en el aviso → el stock vuelve a quedar igual.
 - [ ] **Desde el celular con datos móviles** (WiFi apagado), la misma URL **NO abre**: debe salir

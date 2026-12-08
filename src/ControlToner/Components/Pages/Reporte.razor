@@ -3,7 +3,7 @@
 @inject IJSRuntime JS
 @inject ISnackbar Snackbar
 
-<PageHeader Titulo="Reporte mensual" Subtitulo="Formato «CONTROL DE TONER» más RESUMEN con stock y salidas por agencia. Exporta a Excel o PDF.">
+<PageHeader Titulo="Reporte mensual" Subtitulo="Entradas y salidas del mes, resumen de stock y salidas por agencia. Descárgalo en PDF o Excel.">
     <div class="mes-nav">
         <button class="icon-btn" @onclick="() => MoverAsync(-1)" aria-label="Mes anterior"><MudIcon Icon="@Icons.Material.Rounded.ChevronLeft" /></button>
         <span>@Ui.MesAnio(_anio, _mes)</span>
@@ -123,8 +123,11 @@ else
 }
 
 @code {
-    private int _anio = DateTime.Today.Year;
-    private int _mes = DateTime.Today.Month;
+    // Los primeros días del mes se abre el mes anterior, que es el que toca cerrar y entregar.
+    private const int DiasParaCerrar = 5;
+    private static DateTime MesInicial => DateTime.Today.Day <= DiasParaCerrar ? DateTime.Today.AddMonths(-1) : DateTime.Today; // se evalúa al abrir la página (la app corre semanas en IIS)
+    private int _anio = MesInicial.Year;
+    private int _mes = MesInicial.Month;
     private int _vista;
     private ReporteMensual? _reporte;
     private string? _exportando; // "pdf" | "xlsx" mientras se genera

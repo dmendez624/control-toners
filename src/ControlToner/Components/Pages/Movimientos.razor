@@ -4,9 +4,15 @@
 @inject IDialogService Dialogos
 @inject ISnackbar Snackbar
 
-<PageHeader Titulo="Movimientos" Subtitulo="Historial de entradas, salidas y ajustes por conteo físico." />
+<PageHeader Titulo="Movimientos" Subtitulo="Historial de entradas, salidas y ajustes del stock inicial. Para corregir uno, toca el lápiz." />
 
 <div class="card" style="margin-bottom:16px">
+    <div class="chips" style="margin:0 0 14px">
+        <button type="button" class="chip @(Periodo == 1 ? "activo" : "")" @onclick="() => ElegirPeriodoAsync(1)">Este mes</button>
+        <button type="button" class="chip @(Periodo == 2 ? "activo" : "")" @onclick="() => ElegirPeriodoAsync(2)">Mes pasado</button>
+        <button type="button" class="chip @(Periodo == 3 ? "activo" : "")" @onclick="() => ElegirPeriodoAsync(3)">Últimos 3 meses</button>
+        <button type="button" class="chip @(Periodo == 4 ? "activo" : "")" @onclick="() => ElegirPeriodoAsync(4)">Todo</button>
+    </div>
     <div class="filtros" style="margin-bottom:0">
         <div class="field">
             <span class="field-label">Desde</span>
@@ -18,21 +24,15 @@
         </div>
         <div class="field" style="min-width:230px">
             <span class="field-label">Tóner</span>
-            <MudSelect T="int?" @bind-Value="_tonerId" @bind-Value:after="CargarAsync" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Placeholder="Todos" AnchorOrigin="Origin.BottomCenter">
-                @foreach (var t in _toners)
-                {
-                    <MudSelectItem T="int?" Value="t.Id">@t.Codigo · @t.Nombre</MudSelectItem>
-                }
-            </MudSelect>
+            <MudAutocomplete T="Toner" @bind-Value="_toner" @bind-Value:after="CargarAsync" SearchFunc="BuscarToner" ToStringFunc="@(t => t is null ? null : $"{t.Codigo} · {t.Nombre}")"
+                             Placeholder="Todos · escribe para buscar" Variant="Variant.Outlined" Margin="Margin.Dense"
+                             Clearable="true" ResetValueOnEmptyText="true" SelectValueOnTab="true" MaxItems="null" />
         </div>
         <div class="field" style="min-width:200px">
             <span class="field-label">Agencia</span>
-            <MudSelect T="int?" @bind-Value="_agenciaId" @bind-Value:after="CargarAsync" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Placeholder="Todas" AnchorOrigin="Origin.BottomCenter">
-                @foreach (var a in _agencias)
-                {
-                    <MudSelectItem T="int?" Value="a.Id">@a.Nombre</MudSelectItem>
-                }
-            </MudSelect>
+            <MudAutocomplete T="Agencia" @bind-Value="_agencia" @bind-Value:after="CargarAsync" SearchFunc="BuscarAgencia" ToStringFunc="@(a => a?.Nombre)"
+                             Placeholder="Todas · escribe para buscar" Variant="Variant.Outlined" Margin="Margin.Dense"
+                             Clearable="true" ResetValueOnEmptyText="true" SelectValueOnTab="true" MaxItems="null" />
         </div>
         <div class="field">
             <span class="field-label">Tipo</span>
@@ -102,7 +102,9 @@ else
                             }
                             else
                             {
-                                <a href="conteo" class="small">Ver conteo</a>
+                                <span class="bloqueado" title="Ajuste del conteo físico: es el stock inicial del sistema y no se puede modificar">
+                                    <MudIcon Icon="@Icons.Material.Rounded.Lock" Size="Size.Small" /> Stock inicial
+                                </span>
                             }
                         </td>
                     </tr>
@@ -111,16 +113,16 @@ else
         </table>
     </div>
 }
-
 @code {
     private List<Movimiento>? _lista;
     private List<Toner> _toners = [];
     private List<Agencia> _agencias = [];
 
-    private DateTime? _desde = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(-2);
+    private static DateTime InicioMes => new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private DateTime? _desde = InicioMes.AddMonths(-2);
     private DateTime? _hasta;
-    private int? _tonerId;
-    private int? _agenciaId;
+    private Toner? _toner;
+    private Agencia? _agencia;
     private TipoMovimiento? _tipo;
 
     protected override async Task OnInitializedAsync()
@@ -129,6 +131,35 @@ else
         _agencias = await Catalogo.AgenciasAsync();
         await CargarAsync();
     }
+
+    /// <summary>Período rápido que coincide con las fechas elegidas (0 = fechas a mano).</summary>
+    private int Periodo =>
+        (_desde, _hasta) switch
+        {
+            var (d, h) when d == InicioMes && h is null => 1,
+            var (d, h) when d == InicioMes.AddMonths(-1) && h == InicioMes.AddDays(-1) => 2,
+            var (d, h) when d == InicioMes.AddMonths(-2) && h is null => 3,
+            (null, null) => 4,
+            _ => 0
+        };
+
+    private async Task ElegirPeriodoAsync(int periodo)
+    {
+        (_desde, _hasta) = periodo switch
+        {
+            1 => (InicioMes, (DateTime?)null),
+            2 => (InicioMes.AddMonths(-1), InicioMes.AddDays(-1)),
+            3 => (InicioMes.AddMonths(-2), null),
+            _ => ((DateTime?)null, (DateTime?)null)
+        };
+        await CargarAsync();
+    }
+
+    private Task<IEnumerable<Toner>> BuscarToner(string texto, CancellationToken _) =>
+        Task.FromResult(_toners.Where(t => Ui.Coincide(texto, t.Codigo, t.Nombre, t.Modelo, t.ImpresorasCompatibles, t.Color.ToString())).AsEnumerable());
+
+    private Task<IEnumerable<Agencia>> BuscarAgencia(string texto, CancellationToken _) =>
+        Task.FromResult(_agencias.Where(a => Ui.Coincide(texto, a.Nombre, a.Region)).AsEnumerable());
 
     private int IndiceTipo => _tipo switch { TipoMovimiento.Salida => 1, TipoMovimiento.Entrada => 2, TipoMovimiento.Ajuste => 3, _ => 0 };
 
@@ -147,8 +178,8 @@ else
             Desde = _desde is { } d ? DateOnly.FromDateTime(d) : null,
             Hasta = _hasta is { } h ? DateOnly.FromDateTime(h) : null,
             Tipo = _tipo,
-            TonerId = _tonerId,
-            AgenciaId = _agenciaId
+            TonerId = _toner?.Id,
+            AgenciaId = _agencia?.Id
         });
     }
 
@@ -164,7 +195,7 @@ else
         var r = await dlg.Result;
         if (r is { Canceled: false })
         {
-            Snackbar.Add("Movimiento actualizado", Severity.Success);
+            Snackbar.Add("Cambios guardados · el stock se recalculó", Severity.Success);
             await CargarAsync();
         }
     }
@@ -173,18 +204,18 @@ else
     {
         var ok = await Dialogos.ShowMessageBoxAsync(
             "¿Eliminar movimiento?",
-            $"{Ui.NombreTipo(m.Tipo)} de {m.Cantidad} × {m.Toner.Codigo} del {Ui.Fecha(m.Fecha)}{(m.Agencia is null ? "" : " · " + m.Agencia.Nombre)}. El stock se recalculará.",
+            $"{Ui.NombreTipo(m.Tipo)} de {m.Cantidad} × {m.Toner.Codigo} del {Ui.Fecha(m.Fecha)}{(m.Agencia is null ? "" : " · " + m.Agencia.Nombre)}. El stock se recalculará como si no hubiera existido.",
             yesText: "Eliminar", cancelText: "Cancelar");
         if (ok != true) return;
         try
         {
             await Servicio.EliminarAsync(m.Id);
-            Snackbar.Add("Movimiento eliminado", Severity.Success);
+            Snackbar.Add("Movimiento eliminado · el stock se recalculó", Severity.Success);
             await CargarAsync();
         }
         catch (Exception ex)
         {
-            Snackbar.Add(ex.Message, Severity.Error);
+            Snackbar.Add($"No se eliminó: {ex.Message}", Severity.Error);
         }
     }
 }

@@ -33,7 +33,6 @@ builder.Services.AddMudServices(c =>
 builder.Services.AddSingleton<EventosInventario>();
 builder.Services.AddScoped<InventarioService>();
 builder.Services.AddScoped<MovimientoService>();
-builder.Services.AddScoped<ConteoService>();
 builder.Services.AddScoped<CatalogoService>();
 builder.Services.AddScoped<ReporteService>();
 builder.Services.AddScoped<PedidoService>();
@@ -64,6 +63,25 @@ if (!string.IsNullOrWhiteSpace(rutaBase) && rutaBase != "/")
 {
     app.UsePathBase("/" + rutaBase.Trim('/'));
 }
+
+// http://servidor/toner (sin barra final) -> /toner/. Sin la barra, el navegador resuelve mal las rutas relativas.
+// Se compara con la URL original (RawTarget) porque IIS puede entregar la ruta como "" o como "/".
+app.Use(async (ctx, next) =>
+{
+    var pathBase = ctx.Request.PathBase;
+    if (pathBase.HasValue && (HttpMethods.IsGet(ctx.Request.Method) || HttpMethods.IsHead(ctx.Request.Method)))
+    {
+        var original = ctx.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpRequestFeature>()?.RawTarget ?? "";
+        var ruta = original.Split('?', 2)[0];
+        if (!ctx.Request.Path.HasValue || string.Equals(ruta, pathBase.Value, StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Response.Redirect(pathBase.Value + "/" + ctx.Request.QueryString);
+            return;
+        }
+    }
+    await next();
+});
+
 app.UseRouting();
 
 if (!app.Environment.IsDevelopment())

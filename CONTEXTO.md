@@ -1,21 +1,26 @@
 ﻿# Control de Tóner — FAFIDESS · Sistemas
 
-**Contexto completo del proyecto** (actualizado al 07/12/2026)
+**Contexto completo del proyecto** (actualizado al 08/12/2026)
 
-Sistema web **local** que reemplaza el Excel mensual «CONTROL DE TONER MES X». Lo usa una sola persona en su
-computadora, sin usuario ni contraseña. Controla el inventario de tóner, cartuchos y cintas: salidas a
-agencias, entradas por pedido, conteos físicos, stock con alertas, reporte mensual y pedido sugerido.
+Sistema web que reemplaza el Excel mensual «CONTROL DE TONER MES X», sin usuario ni contraseña. Controla el
+inventario de tóner, cartuchos y cintas: salidas a agencias, entradas por pedido, stock con alertas, historial de
+movimientos, reporte mensual y pedido sugerido.
 
 - Carpeta del proyecto: `Desktop\Diego Mendez\CONTROL-TONERS`
 - Código en GitHub: https://github.com/dmendez624/control-toners (rama `main`)
 - Base de datos: SQL Server Express de esta computadora (`.\SQLEXPRESS`), base **ControlToner**
-- **Producción (en preparación):** http://fafidess-cloud.iso.com.gt/toner. La app va en IIS en `172.16.8.10` y la
-  base en SQL Server 2022 en `172.16.8.20`. Solo se puede abrir desde la IP de la central. Paso a paso en
-  [DESPLIEGUE.md](DESPLIEGUE.md); el paquete se genera con `scripts\empaquetar.ps1`.
+- **Producción:** http://fafidess-cloud.iso.com.gt/toner. La app vive en IIS en `172.16.8.10` (aplicación `/toner`) y
+  la base en SQL Server 2022 en `172.16.8.20`. Solo se puede abrir desde la IP de la central. Instalación y
+  actualizaciones en [DESPLIEGUE.md](DESPLIEGUE.md); para actualizar: `scripts\empaquetar.ps1` + Parte E. Si alguien
+  entra a `/toner` sin la barra final, la app lo lleva a `/toner/`.
+- La base local (`.\SQLEXPRESS`) y http://localhost:5171 quedan para desarrollo y pruebas.
 
 ---
 
 ## 1. Uso diario
+
+**En producción** se abre **http://fafidess-cloud.iso.com.gt/toner** desde cualquier PC de la central. Lo que
+sigue en esta sección aplica a la **copia local** de esta computadora (desarrollo y pruebas).
 
 ### Abrir la app
 Doble clic en el acceso directo **«Control de Tóner»** del escritorio. Ese acceso ejecuta
@@ -50,17 +55,19 @@ en esa misma carpeta.
 
 | Pantalla | Para qué sirve |
 |---|---|
-| **Stock actual** (inicio) | Stock de cada tóner, aviso de los que están bajo mínimo o agotados, búsqueda y filtros por estado o marca. |
-| **Registrar salida** | En pocos clics: agencia (con atajos a las más usadas), tóner (con atajos a los más usados), cantidad y fecha. Botón «Guardar y otra». El aviso trae **Deshacer**. |
-| **Registrar entrada** | Ingreso de un pedido con varias líneas, referencia (factura) y opción «Usar pedido sugerido». |
-| **Movimientos** | Historial con filtros (fechas, tipo, tóner, agencia), edición y eliminación. |
-| **Conteo físico** | Se escribe lo contado y el sistema genera **ajustes** por las diferencias. Guarda el historial de conteos. |
-| **Reporte mensual** | Formato «CONTROL DE TONER» + RESUMEN + salidas por agencia. **Exporta a Excel y a PDF.** |
-| **Pedido sugerido** | Tóner bajo mínimo con la cantidad sugerida (editable). Exporta a Excel con columnas **Suministro \| Cantidad**. |
-| **Catálogos** | Alta, edición y baja de tóner (mínimo, objetivo, descripción para pedido) y de agencias. |
+| **Stock actual** (inicio) | Stock de cada tóner, aviso de los que están bajo mínimo o agotados, búsqueda y filtros por estado o marca. **Tocar un tóner abre «Registrar salida» con ese tóner ya elegido.** |
+| **Registrar salida** | Agencia (atajos a las que más piden), tóner (al elegir la agencia, primero **lo que esa agencia suele pedir**), cantidad y fecha (atajos **Hoy / Ayer**). Avisa en naranja si queda bajo el mínimo y en rojo si no alcanza. Botón «Guardar y otra». El aviso dice cuánto queda y trae **Deshacer**. |
+| **Registrar entrada** | Ingreso de un pedido con varias líneas, referencia (factura), atajos Hoy / Ayer y opción «Usar pedido sugerido». Los tóner bajo el mínimo se agregan **con un toque** y siempre queda una línea vacía para el siguiente. |
+| **Movimientos** | Historial con períodos rápidos (Este mes, Mes pasado, Últimos 3 meses, Todo), filtros por tipo, tóner y agencia (se buscan escribiendo), edición y eliminación. Los ajustes del stock inicial salen con candado y **no se pueden modificar**. |
+| **Reporte mensual** | Formato «CONTROL DE TONER» + RESUMEN + salidas por agencia. **Exporta a Excel y a PDF.** Los primeros 5 días del mes abre en el mes anterior (el que toca cerrar). |
+| **Pedido sugerido** | Tóner bajo mínimo con la cantidad sugerida (editable) y buscador para **agregar otro tóner**. Exporta el Excel con el formato de Compras: `Suministro \| Cantidad`, encabezado amarillo en negrita, bordes finos y solo los tóner con cantidad. |
+| **Catálogos** | Alta, edición y baja de tóner (mínimo, objetivo, descripción para pedido) y de agencias. Tocar una fila la edita. |
 
 El diseño está inspirado en iOS, con modo claro y oscuro (el selector está en el menú y la app recuerda la
-elección).
+elección). Los botones y atajos tienen tamaño cómodo para tocar, y en celular el botón Guardar queda fijo abajo.
+
+La pantalla **«Conteo físico» se quitó el 08/12/2026**: los técnicos no la usaban. Sus datos no se borraron (ver
+reglas).
 
 ---
 
@@ -73,7 +80,9 @@ elección).
 - **Pedido sugerido** = stock objetivo − stock actual, solo para los tóner bajo mínimo. Se muestra el consumo
   promedio como referencia y la cantidad siempre se puede cambiar.
 - Una salida puede dejar el stock negativo: el sistema avisa pero no bloquea, para no frenar el registro.
-- Los **ajustes** solo nacen de un conteo físico. Para deshacerlos se elimina el conteo completo.
+- Los **ajustes** del conteo físico #1 (25/11/2026) son el **stock inicial** de todo el sistema: siguen sumando
+  al stock, salen en Movimientos y en el RESUMEN del reporte, y **no se pueden editar ni eliminar**. Ya no se
+  crean ajustes nuevos (no hay pantalla de conteo).
 - Un tóner o agencia **con movimientos no se borra: se desactiva**. Un tóner desactivado no aparece en Stock
   ni en Pedido, y en el reporte solo sale en los meses en que tuvo movimientos.
 - **Reporte mensual (Excel)**:
@@ -112,7 +121,7 @@ elección).
   17 ajustes del conteo. Stock total al 25/11: **183**.
 - **W1510A = 20 y CF258A = 16 son provisionales**: no estaban en el conteo del 25/11, así que se calcularon
   como pedido del 20/11 (40 y 20) menos las salidas hasta el 25/11. **Falta confirmar el conteo real.** Si
-  difiere, se corrige con un **Conteo físico** desde la app.
+  difiere, se registra una entrada o salida de corrección con una observación que lo explique.
 - Desde el 30/11/2026 la base ya tiene **movimientos reales registrados en la app**.
 
 ---
@@ -123,8 +132,8 @@ elección).
 2. Borrar los Excel de la carpeta del proyecto, cuando el usuario lo confirme. Antes, copiar
    `inventario-toners-2026-11-25 (1).xlsx` a `..\ARCHIVOS MESES\Noviembre\`, porque ahí no está. Los demás
    meses ya están en `..\ARCHIVOS MESES\`.
-3. Desplegar en FAFIDESS-CLOUD siguiendo [DESPLIEGUE.md](DESPLIEGUE.md) (lo hace el usuario por escritorio
-   remoto). Al terminar, dejar de usar la app local y cambiar el acceso directo a la URL del servidor.
+3. ~~Desplegar en FAFIDESS-CLOUD~~ **Hecho**: la app ya vive en IIS (`172.16.8.10`, `/toner`) y la base en
+   `172.16.8.20`. Las actualizaciones siguen la Parte E de [DESPLIEGUE.md](DESPLIEGUE.md).
 
 ---
 
@@ -142,9 +151,10 @@ elección).
 | 27/11/2026 | `8b01358` | Reporte mensual exportable a **PDF**. |
 | 27/11/2026 | `02f05cc` | Se quitó la Kyocera; los tóner eliminados ya no salen en el reporte si no tuvieron movimientos ese mes. |
 | 07/12/2026 | `a5161c1` | Corregido el botón **Deshacer** del aviso de salida, que se veía como un botón azul sin texto. |
-| 07/12/2026 | — | Los avisos de salida se cierran solos a los 6 segundos y ya no se acumulan. |
+| 07/12/2026 | `8e4a8cb` | Los avisos de salida se cierran solos a los 6 segundos y ya no se acumulan. |
 | 07/12/2026 | `82a66e1` | Diseño pulido estilo Apple: sin parpadeo al cargar, respuesta inmediata al tocar, controles segmentados con píldora deslizante, alturas y colores consistentes, filtros de Movimientos automáticos. |
-| 07/12/2026 | — | Empaquetado para producción: ruta `/toner`, `web.config` con restricción por IP, plantilla de configuración sin clave, scripts SQL (restaurar, `login_toner`, verificar), `empaquetar.ps1` y DESPLIEGUE.md. |
+| 07/12/2026 | `ca7687d` | Empaquetado para producción: ruta `/toner`, `web.config` con restricción por IP, plantilla de configuración sin clave, scripts SQL (restaurar, `login_toner`, verificar), `empaquetar.ps1` y DESPLIEGUE.md. |
+| 08/12/2026 | — | Se quitó «Conteo físico» (los ajustes del stock inicial quedan y no se pueden borrar), mejoras de uso rápido para técnicos, Excel del pedido con el formato exacto de Compras y `/toner` → `/toner/`. |
 
 ---
 
@@ -160,7 +170,7 @@ elección).
 
 **Estructura:**
 - `src/ControlToner/Data`: entidades, `AppDbContext`, migraciones y `Seed/` (seed.json + importador).
-- `src/ControlToner/Services`: inventario, movimientos, conteo, catálogos, reporte (Excel y `ReportePdf.cs`)
+- `src/ControlToner/Services`: inventario, movimientos, conteo (solo para la carga inicial), catálogos, reporte (Excel y `ReportePdf.cs`)
   y pedido.
 - `src/ControlToner/Components`: layout, páginas y componentes compartidos.
 - `wwwroot/app.css`: sistema de diseño. `wwwroot/js/app.js`: descargas y tema.
@@ -171,18 +181,21 @@ elección).
 **Comandos:**
 - Probar: `dotnet test`
 - Desarrollo: `dotnet run --project src/ControlToner`
-- Publicar cambios: cerrar la ventana «NO CERRAR» y ejecutar `"Control de Toner.bat" actualizar`.
+- Publicar cambios en el servidor: `scripts\empaquetar.ps1` y seguir la **Parte E** de DESPLIEGUE.md (no pisa la
+  clave ni la IP del servidor).
+- Publicar cambios en la app local: cerrar la ventana «NO CERRAR» y ejecutar `"Control de Toner.bat" actualizar`.
 - Nueva migración: `dotnet ef migrations add <Nombre> --project src/ControlToner -o Data/Migrations`
   (la base se migra sola al iniciar la app).
 
 **Cuidados:**
 - ⚠️ **No volver a correr la importación** (`--importar`): **borra toda la base** y la recarga con los datos
-  del 25/11. Se perderían los movimientos registrados desde el 30/11. Si hay que corregir stock, se usa
-  **Conteo físico**.
+  del 25/11. Se perderían los movimientos registrados desde el 30/11. Si hay que corregir stock, se edita el
+  movimiento equivocado o se registra una entrada/salida de corrección.
 - **PDFsharp-MigraDoc está fijado en 6.2.4**, la última versión con licencia MIT. Desde la 6.5 la licencia es
   AGPL y la librería exige una licencia en tiempo de ejecución. No actualizar.
 - **Los `.ps1` deben guardarse en UTF-8 con BOM**: Windows PowerShell 5.1 rompe los acentos si no.
 - En MudBlazor 9, los avisos con botón de acción no se cierran solos y el botón sale relleno. Usar
   `RequireInteraction = false` y `ActionVariant = Variant.Text`.
+- El Excel del **pedido sugerido** tiene un formato fijo pedido por Compras; una prueba automática lo verifica.
 - **Los Excel nunca se suben a git** (`*.xlsx` está en `.gitignore`).
 - `CLAUDE.md` contiene el mismo contexto en formato técnico para Claude Code.

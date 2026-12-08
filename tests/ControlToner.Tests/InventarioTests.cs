@@ -98,8 +98,34 @@ public class InventarioTests(BaseDatosPrueba bd)
             Assert.Equal(3 - antes["CF226A"], ajuste.Cantidad);
         }
 
-        await servicio.EliminarAsync(conteo.Id);
-        Assert.Equal(antes, await StockPorCodigoAsync());
+    }
+
+    [Fact]
+    public async Task Los_ajustes_del_stock_inicial_no_se_pueden_eliminar_ni_editar()
+    {
+        await bd.CargarSeedAsync();
+        Movimiento ajuste;
+        await using (var db = bd.Fabrica.CreateDbContext())
+        {
+            // Conteo #1 del 25/11/2026 = stock inicial del sistema.
+            ajuste = await db.Movimientos.FirstAsync(m => m.Tipo == TipoMovimiento.Ajuste && m.Fecha == new DateOnly(2026, 11, 25));
+        }
+        var antes = await StockPorCodigoAsync();
+        var mov = new MovimientoService(bd.Fabrica, _eventos);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => mov.EliminarAsync(ajuste.Id));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            mov.ActualizarAsync(ajuste.Id, ajuste.Fecha, ajuste.TonerId, null, 1, null, null));
+
+        await using (var db = bd.Fabrica.CreateDbContext())
+        {
+            Assert.True(await db.Movimientos.AnyAsync(m => m.Id == ajuste.Id && m.Cantidad == ajuste.Cantidad));
+        }
+        Assert.Equal(antes, await StockPorCodigoAsync()); // siguen sumando al stock
+
+        // Y siguen saliendo en el RESUMEN del reporte de noviembre como ajustes.
+        var r = await new ReporteService(bd.Fabrica).GenerarAsync(2026, 11);
+        Assert.NotEqual(0, r.Resumen.Sum(x => Math.Abs(x.Ajustes)));
     }
 
     [Fact]
@@ -192,5 +218,55 @@ public class InventarioTests(BaseDatosPrueba bd)
         var filas = hoja.RowsUsed().Skip(1).ToDictionary(f => f.Cell(1).GetString(), f => f.Cell(2).GetValue<int>());
         Assert.Equal(lineas.Count(l => l.Cantidad > 0), filas.Count);
         Assert.Equal(10, filas["Cartucho Negro HP LaserJet Pro M402/MFP M426 (26A - CF226A)"]);
+    }
+
+    [Fact]
+    public async Task El_Excel_del_pedido_tiene_exactamente_el_formato_de_Compras()
+    {
+        await bd.CargarSeedAsync();
+        var pedidos = new PedidoService(new InventarioService(bd.Fabrica));
+        var lineas = await pedidos.SugerirAsync();
+        foreach (var l in lineas) l.Cantidad = 0;
+        var w1510 = lineas.Single(l => l.Item.Toner.Codigo == "W1510A");
+        var cf226 = lineas.Single(l => l.Item.Toner.Codigo == "CF226A");
+        var w2131 = lineas.Single(l => l.Item.Toner.Codigo == "W2131A");
+        w1510.Cantidad = 5;
+        cf226.Cantidad = 2;
+        w2131.Cantidad = 3;
+
+        using var wb = new XLWorkbook(new MemoryStream(pedidos.ExportarExcel(lineas)));
+        var hoja = Assert.Single(wb.Worksheets);                        // una sola hoja
+        Assert.Equal("A1:B4", hoja.RangeUsed()!.RangeAddress.ToString()); // desde A1, encabezado + 3 tóner (los de 0 no van)
+
+        Assert.Equal("Suministro", hoja.Cell("A1").GetString());
+        Assert.Equal("Cantidad", hoja.Cell("B1").GetString());
+        foreach (var c in new[] { hoja.Cell("A1"), hoja.Cell("B1") })
+        {
+            Assert.Equal("FFFFFF00", c.Style.Fill.BackgroundColor.Color.ToArgb().ToString("X8"));
+            Assert.True(c.Style.Font.Bold);
+            Assert.Equal("FF000000", c.Style.Font.FontColor.Color.ToArgb().ToString("X8"));
+        }
+
+        var descripciones = new[] { w1510, cf226, w2131 }.Select(l => l.Item.Toner.DescripcionPedido).ToHashSet();
+        for (var f = 2; f <= 4; f++)
+        {
+            Assert.Contains(hoja.Cell(f, 1).GetString(), descripciones);
+            Assert.Equal(XLAlignmentHorizontalValues.Left, hoja.Cell(f, 1).Style.Alignment.Horizontal);
+            Assert.Equal(XLAlignmentHorizontalValues.Center, hoja.Cell(f, 2).Style.Alignment.Horizontal);
+            Assert.True(hoja.Cell(f, 2).GetValue<int>() > 0);
+        }
+
+        foreach (var c in hoja.Range("A1:B4").Cells())
+        {
+            var b = c.Style.Border;
+            Assert.All(new[] { b.TopBorder, b.BottomBorder, b.LeftBorder, b.RightBorder }, s => Assert.Equal(XLBorderStyleValues.Thin, s));
+            Assert.All(new[] { b.TopBorderColor, b.BottomBorderColor, b.LeftBorderColor, b.RightBorderColor },
+                k => Assert.Equal("FF000000", k.Color.ToArgb().ToString("X8")));
+        }
+
+        var largo = descripciones.Max(d => d.Length);
+        Assert.True(hoja.Column(1).Width >= largo, "La columna A debe dejar leer la descripción completa.");
+        Assert.True(hoja.Column(2).Width < hoja.Column(1).Width / 2, "La columna B debe ser angosta.");
+        Assert.True(hoja.Cell("A5").IsEmpty() && hoja.Cell("C1").IsEmpty());
     }
 }

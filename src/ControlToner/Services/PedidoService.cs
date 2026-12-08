@@ -25,23 +25,44 @@ public class PedidoService(InventarioService inventario)
 
     public static string NombreArchivo(DateOnly fecha) => $"Pedido_Toner_{fecha:yyyy-MM-dd}.xlsx";
 
-    /// <summary>Formato de pedido: Suministro | Cantidad (solo líneas con cantidad &gt; 0).</summary>
+    /// <summary>
+    /// Formato exacto del pedido (lo pide así Compras):
+    /// una sola hoja desde A1, sin títulos; fila 1 = «Suministro» | «Cantidad» con relleno amarillo #FFFF00 y negrita negra;
+    /// una fila por tóner con cantidad &gt; 0 (A = descripción para pedido a la izquierda, B = cantidad centrada);
+    /// bordes finos negros en toda la tabla; columna A ancha y B angosta.
+    /// </summary>
     public byte[] ExportarExcel(IEnumerable<LineaPedido> lineas)
     {
+        var datos = lineas.Where(l => l.Cantidad > 0).ToList();
+
         using var wb = new XLWorkbook();
         var ws = wb.Worksheets.Add("Hoja1");
+
         ws.Cell(1, 1).Value = "Suministro";
         ws.Cell(1, 2).Value = "Cantidad";
-        var fila = 2;
-        foreach (var l in lineas.Where(l => l.Cantidad > 0))
+        var encabezado = ws.Range(1, 1, 1, 2);
+        encabezado.Style.Fill.BackgroundColor = XLColor.FromHtml("#FFFF00");
+        encabezado.Style.Font.Bold = true;
+        encabezado.Style.Font.FontColor = XLColor.Black;
+
+        for (var i = 0; i < datos.Count; i++)
         {
-            ws.Cell(fila, 1).Value = l.Item.Toner.DescripcionPedido;
-            ws.Cell(fila, 2).Value = l.Cantidad;
-            fila++;
+            ws.Cell(i + 2, 1).Value = datos[i].Item.Toner.DescripcionPedido;
+            ws.Cell(i + 2, 2).Value = datos[i].Cantidad;
         }
-        ReporteService.EstiloTabla(ws.Range(1, 1, Math.Max(1, fila - 1), 2));
-        ws.Column(2).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-        ws.Columns().AdjustToContents();
+
+        var tabla = ws.Range(1, 1, datos.Count + 1, 2);
+        tabla.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+        tabla.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+        tabla.Style.Border.OutsideBorderColor = XLColor.Black;
+        tabla.Style.Border.InsideBorderColor = XLColor.Black;
+        ws.Range(1, 1, datos.Count + 1, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
+        ws.Range(1, 2, datos.Count + 1, 2).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+
+        // A: lo bastante ancha para leer la descripción completa (con un margen); B: angosta.
+        var largo = datos.Select(d => d.Item.Toner.DescripcionPedido.Length).DefaultIfEmpty(0).Append("Suministro".Length).Max();
+        ws.Column(1).Width = Math.Clamp(largo * 1.1 + 2, 30, 120);
+        ws.Column(2).Width = 12;
 
         using var ms = new MemoryStream();
         wb.SaveAs(ms);

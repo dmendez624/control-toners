@@ -3,6 +3,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ControlToner.Services;
 
+/// <summary>
+/// Conteo físico. La pantalla se quitó (los técnicos corrigen desde Salida, Entrada y Movimientos), pero el conteo #1
+/// del 25/11/2026 es el STOCK INICIAL de todo el sistema: sus ajustes siguen sumando al stock y salen en Movimientos y
+/// en el RESUMEN del reporte. Por eso aquí no hay forma de listar ni eliminar conteos, y MovimientoService rechaza
+/// editar o eliminar un Ajuste.
+/// </summary>
 public class ConteoService(IDbContextFactory<AppDbContext> dbf, EventosInventario eventos)
 {
     /// <summary>
@@ -17,7 +23,7 @@ public class ConteoService(IDbContextFactory<AppDbContext> dbf, EventosInventari
         return conteo;
     }
 
-    /// <summary>Versión que usa un contexto existente (la usa también la importación inicial).</summary>
+    /// <summary>Versión que usa un contexto existente (la usa la importación inicial).</summary>
     public static async Task<ConteoFisico> AplicarAsync(AppDbContext db, DateOnly fecha, string? observacion, IReadOnlyDictionary<int, int> contadoPorToner)
     {
         if (contadoPorToner.Count == 0) throw new ArgumentException("El conteo no tiene tóner.");
@@ -49,23 +55,5 @@ public class ConteoService(IDbContextFactory<AppDbContext> dbf, EventosInventari
         }
         await db.SaveChangesAsync();
         return conteo;
-    }
-
-    public async Task<List<ConteoFisico>> ListarAsync()
-    {
-        await using var db = await dbf.CreateDbContextAsync();
-        return await db.Conteos.AsNoTracking()
-            .Include(c => c.Detalles).ThenInclude(d => d.Toner)
-            .OrderByDescending(c => c.Fecha).ThenByDescending(c => c.Id)
-            .ToListAsync();
-    }
-
-    /// <summary>Elimina el conteo y sus ajustes (cascada).</summary>
-    public async Task EliminarAsync(int id)
-    {
-        await using var db = await dbf.CreateDbContextAsync();
-        await db.Movimientos.Where(m => m.ConteoId == id).ExecuteDeleteAsync();
-        await db.Conteos.Where(c => c.Id == id).ExecuteDeleteAsync();
-        eventos.NotificarCambio();
     }
 }

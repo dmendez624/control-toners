@@ -3,7 +3,7 @@
 @inject IJSRuntime JS
 @inject ISnackbar Snackbar
 
-<PageHeader Titulo="Pedido sugerido" Subtitulo="Para cada tóner en o bajo el mínimo: stock objetivo − stock actual. Puedes cambiar cualquier cantidad.">
+<PageHeader Titulo="Pedido sugerido" Subtitulo="Lo que falta para llegar al stock objetivo de cada tóner en o bajo el mínimo. Cambia cualquier cantidad y descarga el Excel para Compras.">
     <button class="btn btn-gray" @onclick="Restablecer" disabled="@(_lineas is null)">Restablecer</button>
     <button class="btn btn-primary" @onclick="ExportarAsync" disabled="@(_lineas is null || Total == 0 || _exportando)">
         @if (_exportando) { <span class="spin"></span> } else { <MudIcon Icon="@Icons.Material.Rounded.Download" /> }
@@ -28,8 +28,18 @@ else
             <button class="@(!_todos ? "activo" : "")" @onclick="() => _todos = false">Para pedir</button>
             <button class="@(_todos ? "activo" : "")" @onclick="() => _todos = true">Todos los tóner</button>
         </div>
-        <span class="muted small">Consumo = promedio mensual de salidas de los últimos @InventarioService.MesesConsumo meses.</span>
+        @if (!_todos)
+        {
+            <div style="flex:1;min-width:260px;max-width:420px">
+                <MudAutocomplete T="LineaPedido" @key="_claveAgregar" ValueChanged="AgregarAlPedido" SearchFunc="BuscarFuera"
+                                 ToStringFunc="@(l => l is null ? null : $"{l.Item.Toner.Codigo} · {l.Item.Toner.Nombre}")"
+                                 Placeholder="Agregar otro tóner al pedido…" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 ResetValueOnEmptyText="true" MaxItems="null"
+                                 AdornmentIcon="@Icons.Material.Rounded.Add" AdornmentColor="Color.Primary" />
+            </div>
+        }
     </div>
+    <div class="muted small" style="margin:-4px 0 12px">Consumo = promedio mensual de salidas de los últimos @InventarioService.MesesConsumo meses.</div>
 
     var visibles = _lineas.Where(l => _todos || l.Item.RequierePedido || l.Cantidad > 0).ToList();
     <div class="card card-flat tabla-scroll">
@@ -83,12 +93,28 @@ else
     private bool _exportando;
 
     private int Total => _lineas?.Sum(l => l.Cantidad) ?? 0;
+    private int _claveAgregar; // cambia para dejar vacío el buscador «Agregar otro tóner» después de usarlo
+
+    /// <summary>Tóner que hoy no están en la lista «Para pedir».</summary>
+    private Task<IEnumerable<LineaPedido>> BuscarFuera(string texto, CancellationToken _) =>
+        Task.FromResult(_lineas!.Where(l => !l.Item.RequierePedido && l.Cantidad == 0)
+            .Where(l => Ui.Coincide(texto, l.Item.Toner.Codigo, l.Item.Toner.Nombre, l.Item.Toner.Modelo, l.Item.Toner.ImpresorasCompatibles, l.Item.Toner.Color.ToString()))
+            .AsEnumerable());
+
+    private void AgregarAlPedido(LineaPedido? l)
+    {
+        if (l is null) return;
+        l.Cantidad = Math.Max(1, l.Cantidad);
+        _claveAgregar++;
+        Snackbar.Add($"Agregado al pedido · {l.Item.Toner.Codigo}. Ajusta la cantidad en la tabla.", Severity.Success);
+    }
 
     protected override async Task OnInitializedAsync() => _lineas = await Pedidos.SugerirAsync();
 
     private void Restablecer()
     {
         foreach (var l in _lineas!) l.Cantidad = l.Sugerida;
+        Snackbar.Add("Cantidades restablecidas al sugerido", Severity.Info);
     }
 
     private async Task ExportarAsync()
@@ -98,7 +124,7 @@ else
         {
             var nombre = PedidoService.NombreArchivo(Ui.Hoy);
             await JS.DescargarAsync(nombre, Pedidos.ExportarExcel(_lineas!));
-            Snackbar.Add($"Descargado · {nombre}", Severity.Success);
+            Snackbar.Add($"Excel del pedido descargado · {nombre}", Severity.Success);
         }
         catch (Exception ex)
         {

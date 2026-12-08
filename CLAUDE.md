@@ -2,10 +2,11 @@
 
 ## Contexto
 - Control de inventario de tóner/cartuchos/cintas del área de Sistemas de FAFIDESS:
-  conteos físicos, salidas por agencia, entradas por pedido y pedidos sugeridos.
+  salidas por agencia, entradas por pedido, historial de movimientos, reporte mensual y pedido sugerido.
 - Reemplaza el Excel mensual "CONTROL DE TONER MES X".
-- Un solo usuario, **sin login**. Nació local; se despliega en FAFIDESS-CLOUD (ver "Producción" y DESPLIEGUE.md),
-  con acceso restringido por IP a la central.
+- Un solo usuario, **sin login**. **Vive en FAFIDESS-CLOUD**: app en IIS del **172.16.8.10** (aplicación `/toner`,
+  http://fafidess-cloud.iso.com.gt/toner) y base en SQL Server 2022 del **172.16.8.20**; acceso restringido por IP a
+  la central. La copia local (`.\SQLEXPRESS`, http://localhost:5171) queda solo para desarrollo y pruebas.
 - Idioma: toda la UI, los mensajes y los commits van en **español**.
 
 ## Stack (todo gratuito)
@@ -38,14 +39,16 @@
 - Nueva migración: `dotnet ef migrations add <Nombre> --project src/ControlToner -o Data/Migrations`.
 - Pruebas: `dotnet test` (usan la BD `ControlToner_Pruebas`, se crea y se borra sola).
 - Re-importar datos iniciales (BORRA TODO): `dotnet run --project src/ControlToner -- --importar` (pide escribir SI).
-  **⚠️ NO usar ya**: desde el 30/11/2026 la BD tiene movimientos reales; correcciones de stock = Conteo físico.
+  **⚠️ NO usar ya**: desde el 30/11/2026 la BD tiene movimientos reales. Correcciones de stock: editar/eliminar el
+  movimiento equivocado en Movimientos o registrar una entrada/salida con observación (ya no hay Conteo físico).
 - Respaldo: `sqlcmd -S .\SQLEXPRESS -E -Q "BACKUP DATABASE ControlToner TO DISK = N'ControlToner.bak' WITH COPY_ONLY, INIT"`
   (queda en `C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\`).
 - `CONTEXTO.md`: resumen completo del proyecto para el usuario (mantenerlo al día junto con este archivo).
 
 ## Estructura
 - `src/ControlToner/Data`: entidades, `AppDbContext`, migraciones, `Seed/` (seed.json + importador).
-- `src/ControlToner/Services`: Inventario (stock/alertas/consumo), Movimiento, Conteo, Catalogo, Reporte, Pedido.
+- `src/ControlToner/Services`: Inventario (stock/alertas/consumo), Movimiento, Conteo (solo `AplicarAsync`, lo usa la
+  importación; sin pantalla ni forma de eliminar), Catalogo, Reporte, Pedido.
   `EventosInventario` (singleton) avisa al menú para refrescar el contador de alertas.
 - `src/ControlToner/Components`: `Layout/` (MainLayout, Tema), `Pages/` (una por pantalla), `Shared/` (PageHeader,
   Stepper, ColorDot, EstadoPill, diálogos, `Ui` con helpers de formato y descarga).
@@ -60,12 +63,15 @@
 - `Movimiento`: Fecha, Tipo (Entrada | Salida | Ajuste), TonerId, Cantidad (Ajuste puede ser negativo),
   AgenciaId (obligatoria en Salida), Referencia, Observacion, ConteoId, CreadoEn.
 - `ConteoFisico` + `ConteoDetalle` (StockSistema, StockContado): al aplicarse genera Ajustes por la diferencia.
+  Tablas y migración se conservan: el **conteo #1 (25/11/2026) es el stock inicial** de todo el sistema.
 - **El stock se calcula siempre** = Σ movimientos (entradas − salidas ± ajustes). No hay columna de stock guardada.
 
 ## Pantallas (aprobadas)
 Inicio/Stock actual (alerta bajo mínimo) · Registrar salida (pocos clics, "Guardar y otra") ·
-Registrar entrada (varias líneas) · Movimientos (historial filtrable) · Conteo físico ·
-Reporte mensual · Pedido sugerido · Catálogos (Tóner, Agencias).
+Registrar entrada (varias líneas) · Movimientos (historial filtrable) · Reporte mensual · Pedido sugerido ·
+Catálogos (Tóner, Agencias).
+- **«Conteo físico» se quitó** (08/12/2026, pedido del usuario: los técnicos no lo usan). Sin menú, página ni ruta
+  `/conteo`. No volver a agregarlo sin que lo pida.
 
 ## Reglas de negocio
 - **Alerta** cuando stock ≤ StockMinimo (punto de pedido); "Agotado" cuando stock ≤ 0.
@@ -73,10 +79,14 @@ Reporte mensual · Pedido sugerido · Catálogos (Tóner, Agencias).
 - Las salidas pueden dejar el stock negativo (solo se advierte), para no bloquear el registro si el dato está desfasado.
 - Tóner y agencias con movimientos no se borran: se desactivan. Un tóner desactivado no sale en Stock ni
   en Pedido, y en el reporte mensual solo aparece en los meses en que tuvo movimientos.
-- Los ajustes solo nacen de un conteo físico; para deshacerlos se elimina el conteo completo.
+- Los ajustes solo nacen de un conteo físico y **no se pueden editar ni eliminar** (MovimientoService lo rechaza; en
+  Movimientos se ven con candado «Stock inicial»). Siguen sumando al stock y salen en Movimientos y en el RESUMEN.
 - **Pedido sugerido**: para tóner con stock ≤ mínimo, sugerido = `StockObjetivo − stock actual`;
   se muestra el **consumo promedio mensual de los últimos 3 meses** como referencia; la cantidad es editable.
-  Exporta `Pedido_Toner_AAAA-MM-DD.xlsx` con columnas **Suministro | Cantidad** (Suministro = DescripcionPedido).
+  Exporta `Pedido_Toner_AAAA-MM-DD.xlsx` con el **formato exacto de Compras** (no cambiarlo): una sola hoja desde A1,
+  sin títulos; fila 1 `Suministro | Cantidad` con relleno #FFFF00 y negrita negra; una fila por tóner con cantidad > 0
+  (A = DescripcionPedido a la izquierda, B = cantidad centrada); bordes finos negros en toda la tabla; A ancha, B
+  angosta (12). Lo verifica la prueba `El_Excel_del_pedido_tiene_exactamente_el_formato_de_Compras`.
 - **Reporte mensual**: `CONTROL DE TONER <MES> <AA>.xlsx`, hoja con el nombre del mes y columnas
   **CANTIDAD | EVENTO | SUMINISTRO | FECHA | DESTINO** (entradas con DESTINO = CENTRAL; los ajustes no salen ahí),
   más hoja **RESUMEN** (stock inicial, entradas, salidas, ajustes, stock final por tóner).
@@ -99,7 +109,8 @@ Reporte mensual · Pedido sugerido · Catálogos (Tóner, Agencias).
 - Filas repetidas entre archivos de meses contiguos: por cada clave (fecha, evento, tóner, cantidad, destino)
   se toma el máximo de apariciones en un archivo, no la suma.
 - W1510A y CF258A no aparecen en el conteo del 25/11: se cargaron **provisionales** (`"provisional": true`)
-  = pedido del 20/11 (factura: 40 y 20) − salidas hasta el 25/11 → 20 y 16. **Pendiente de confirmar por el usuario.**
+  = pedido del 20/11 (factura: 40 y 20) − salidas hasta el 25/11 → 20 y 16. **Pendiente de confirmar por el usuario**
+  (si difiere: entrada o salida de corrección con observación, ya que no hay Conteo físico).
 - **Kyocera ECOSYS MA4500: NO se controla en este sistema** (decisión del usuario 27/11/2026). El generador
   ignora las filas KYOCERA de los Excel; se borró también de la BD en uso (tenía 1 entrada del 11/09).
 - StockMinimo/StockObjetivo iniciales los propuso Claude (consumo sep–nov y últimos pedidos); se editan en Catálogos.
@@ -118,6 +129,9 @@ Reporte mensual · Pedido sugerido · Catálogos (Tóner, Agencias).
 - Respaldos siempre en `C:\Respaldos\toner` (en cada servidor), nunca dentro de wwwroot.
 - Ruta base: `"PathBase"` en configuración → `UsePathBase` antes de `UseRouting` (explícito en Program.cs); `<base href>`
   sale de `Request.PathBase`. En local no hay PathBase y la app sigue en `/`. Nunca usar rutas con `/` inicial.
+  `/toner` sin barra final redirige (302) a `/toner/` (middleware en Program.cs, compara con `RawTarget`).
+- Actualizar el servidor = `scripts\empaquetar.ps1` + **Parte E de DESPLIEGUE.md**: el robocopy excluye
+  `appsettings.Production.json` (clave) y `web.config` (IP), así que nunca se pisan los del servidor.
 - `deploy/web.config`: ANCM in-process, WebSockets, `ipSecurity allowUnlisted="false"` con marcador `0.0.0.0` para la
   IP pública de la central (cerrado por defecto) + localhost. Requiere desbloquear la sección ipSecurity en IIS.
 - `deploy/appsettings.Production.plantilla.json`: PathBase `/toner` y cadena con `__CONTRASEÑA__`. El empaquetado la
@@ -150,6 +164,15 @@ Reporte mensual · Pedido sugerido · Catálogos (Tóner, Agencias).
 - Control segmentado: la píldora es `.segmented::before`; cada uso declara `style="--seg-n:N;--seg-i:@(índice)"`.
 - Esqueletos de carga con clase `.esqueleto`: solo se ven si los datos tardan > 220 ms.
 - Deshabilitado = gris neutro (`--fill-2` / `--text-3`), nunca el acento lavado.
-- Movimientos: los filtros se aplican al cambiar (`@bind-Value:after`), sin botón «Filtrar».
+- Movimientos: los filtros se aplican al cambiar (`@bind-Value:after`), sin botón «Filtrar». Períodos rápidos (Este mes, Mes
+  pasado, Últimos 3 meses —por defecto—, Todo) y filtros de Tóner/Agencia que se buscan escribiendo.
+- Uso rápido para técnicos (08/12/2026): chips de 40 px (44 en pantallas táctiles) y botones de ícono/stepper de 44
+  en táctil; atajos Hoy/Ayer junto a la fecha (Salida, Entrada); en Salida los chips de tóner muestran primero lo que
+  pidió la agencia elegida (últimos 6 meses, `CatalogoService.TonersMasPedidosAsync`) y el aviso dice cuánto queda;
+  pista de stock roja si no alcanza o se agota y naranja si queda bajo el mínimo; Stock → tocar un tóner abre
+  `salida?toner=ID`; Entrada con chips «bajo el mínimo» (un toque = línea con cantidad sugerida) y una línea vacía
+  siempre al final; Pedido con buscador «Agregar otro tóner»; Catálogos: tocar la fila edita; Reporte abre en el mes
+  anterior los primeros 5 días. En celular el botón Guardar (Salida) y el resumen (Entrada) quedan fijos abajo.
 - Para revisar el diseño sin tocar datos reales: restaurar un respaldo como `ControlToner_Diseno` y correr la app
-  con `--ConnectionStrings:ControlToner=...Database=ControlToner_Diseno...` en otro puerto.
+  con `--ConnectionStrings:ControlToner=...Database=ControlToner_Diseno...` en otro puerto (y `--PathBase=/toner`
+  para probar como en IIS; desde Git Bash anteponer `MSYS_NO_PATHCONV=1` o convierte "/toner" en ruta de Windows).

@@ -4,7 +4,7 @@
 @inject MovimientoService Movimientos
 @inject ISnackbar Snackbar
 
-<PageHeader Titulo="Registrar salida" Subtitulo="Elige la agencia y el tóner, ajusta la cantidad y listo." />
+<PageHeader Titulo="Registrar salida" Subtitulo="Toca la agencia, el tóner y la cantidad. La fecha ya viene en hoy." />
 
 @if (_stock is null || _agencias is null)
 {
@@ -16,14 +16,15 @@ else
         <div class="card aparece">
             <div class="field">
                 <span class="field-label">Agencia</span>
-                <MudAutocomplete T="Agencia" @bind-Value="_agencia" SearchFunc="BuscarAgencia" ToStringFunc="@(a => a?.Nombre)"
-                                 Placeholder="Buscar agencia…" Variant="Variant.Outlined" Margin="Margin.Dense"
+                <MudAutocomplete T="Agencia" @bind-Value="_agencia" @bind-Value:after="AlCambiarAgenciaAsync" SearchFunc="BuscarAgencia" ToStringFunc="@(a => a?.Nombre)"
+                                 Placeholder="Escribe para buscar la agencia…" Variant="Variant.Outlined" Margin="Margin.Dense"
                                  Clearable="true" ResetValueOnEmptyText="true" SelectValueOnTab="true" MaxItems="null"
                                  AdornmentIcon="@Icons.Material.Rounded.Storefront" AdornmentColor="Color.Default" />
+                <div class="chips-label">Las que más piden</div>
                 <div class="chips">
                     @foreach (var a in _agencias.Take(8))
                     {
-                        <button type="button" class="chip @(_agencia?.Id == a.Id ? "activo" : "")" @onclick="() => _agencia = a">@a.Nombre</button>
+                        <button type="button" class="chip @(_agencia?.Id == a.Id ? "activo" : "")" @onclick="() => ElegirAgenciaAsync(a)">@a.Nombre</button>
                     }
                 </div>
             </div>
@@ -31,7 +32,7 @@ else
             <div class="field">
                 <span class="field-label">Tóner</span>
                 <MudAutocomplete T="StockItem" @bind-Value="_toner" SearchFunc="BuscarToner" ToStringFunc="@(s => s is null ? null : $"{s.Toner.Codigo} · {s.Toner.Nombre}")"
-                                 Placeholder="Buscar por código, color o impresora…" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                 Placeholder="Escribe código, color o impresora…" Variant="Variant.Outlined" Margin="Margin.Dense"
                                  Clearable="true" ResetValueOnEmptyText="true" SelectValueOnTab="true" MaxItems="null">
                     <ItemTemplate Context="s">
                         <div style="display:flex;align-items:center;gap:10px;width:100%">
@@ -41,14 +42,19 @@ else
                         </div>
                     </ItemTemplate>
                 </MudAutocomplete>
-                <div class="chips">
-                    @foreach (var s in _frecuentes)
-                    {
-                        <button type="button" class="chip @(_toner?.Toner.Id == s.Toner.Id ? "activo" : "")" @onclick="() => _toner = s">
-                            <ColorDot Color="s.Toner.Color" Pequeno="true" /> @s.Toner.Modelo @(s.Toner.Color == ColorToner.Negro ? "" : s.Toner.Color.ToString())
-                        </button>
-                    }
-                </div>
+                @if (_rapidos.Count > 0)
+                {
+                    <div class="chips-label">@(_deLaAgencia ? $"Lo que suele pedir {_agencia!.Nombre}" : "Los más usados")</div>
+                    <div class="chips">
+                        @foreach (var s in _rapidos)
+                        {
+                            <button type="button" class="chip @(_toner?.Toner.Id == s.Toner.Id ? "activo" : "")" @onclick="() => _toner = s"
+                                    title="@s.Toner.Nombre · @s.Stock en stock">
+                                <ColorDot Color="s.Toner.Color" Pequeno="true" /> @s.Toner.Modelo @(s.Toner.Color == ColorToner.Negro ? "" : s.Toner.Color.ToString())
+                            </button>
+                        }
+                    </div>
+                }
             </div>
 
             <div class="grid grid-2" style="margin-top:18px">
@@ -58,15 +64,34 @@ else
                     @if (_toner is not null)
                     {
                         var quedan = _toner.Stock - _cantidad;
-                        <span class="field-hint @(quedan < 0 || quedan <= _toner.Toner.StockMinimo ? "warn" : "")">
-                            @(quedan < 0 ? $"Solo hay {_toner.Stock} en stock" : $"Quedarán {quedan} en stock")@(quedan >= 0 && quedan <= _toner.Toner.StockMinimo ? " · bajo el mínimo" : "")
-                        </span>
+                        @if (quedan < 0)
+                        {
+                            <span class="field-hint error"><MudIcon Icon="@Icons.Material.Rounded.Error" /> Solo hay @_toner.Stock en stock</span>
+                        }
+                        else if (quedan == 0)
+                        {
+                            <span class="field-hint error"><MudIcon Icon="@Icons.Material.Rounded.Error" /> Se agota: quedarán 0</span>
+                        }
+                        else if (quedan <= _toner.Toner.StockMinimo)
+                        {
+                            <span class="field-hint warn"><MudIcon Icon="@Icons.Material.Rounded.WarningAmber" /> Quedarán @quedan · bajo el mínimo (@_toner.Toner.StockMinimo)</span>
+                        }
+                        else
+                        {
+                            <span class="field-hint">Quedarán @quedan en stock</span>
+                        }
                     }
                 </div>
                 <div class="field" style="margin-top:0">
                     <span class="field-label">Fecha</span>
-                    <MudDatePicker @bind-Date="_fecha" DateFormat="dd/MM/yyyy" Culture="Ui.Es" Variant="Variant.Outlined" Margin="Margin.Dense"
-                                   MaxDate="DateTime.Today" AutoClose="true" FirstDayOfWeek="DayOfWeek.Monday" />
+                    <div class="fecha-rapida">
+                        <MudDatePicker @bind-Date="_fecha" DateFormat="dd/MM/yyyy" Culture="Ui.Es" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                       MaxDate="DateTime.Today" AutoClose="true" FirstDayOfWeek="DayOfWeek.Monday" />
+                        <span class="atajos">
+                            <button type="button" class="chip @(_fecha == DateTime.Today ? "activo" : "")" @onclick="() => _fecha = DateTime.Today">Hoy</button>
+                            <button type="button" class="chip @(_fecha == DateTime.Today.AddDays(-1) ? "activo" : "")" @onclick="() => _fecha = DateTime.Today.AddDays(-1)">Ayer</button>
+                        </span>
+                    </div>
                 </div>
             </div>
 
@@ -75,8 +100,8 @@ else
                 <MudTextField T="string" @bind-Value="_observacion" Placeholder="Ej. ticket, usuario, impresora…" Variant="Variant.Outlined" Margin="Margin.Dense" />
             </div>
 
-            <div class="actions">
-                <button class="btn btn-gray btn-lg" disabled="@(!Valido || _guardando)" @onclick="() => GuardarAsync(otra: true)" title="Guarda y deja la misma agencia para registrar otro tóner">
+            <div class="actions fijas">
+                <button class="btn btn-gray btn-lg" disabled="@(!Valido || _guardando)" @onclick="() => GuardarAsync(otra: true)" title="Guarda y deja la misma agencia elegida para registrar otro tóner">
                     Guardar y otra
                 </button>
                 <button class="btn btn-primary btn-lg" disabled="@(!Valido || _guardando)" @onclick="() => GuardarAsync(otra: false)">
@@ -102,7 +127,7 @@ else
                             <div class="list-title">@m.Agencia?.Nombre</div>
                             <div class="list-sub">@m.Cantidad × @m.Toner.Codigo · @Ui.FechaCorta(m.Fecha)</div>
                         </div>
-                        <button class="icon-btn" title="Eliminar esta salida" @onclick="() => DeshacerAsync(m.Id)">
+                        <button class="icon-btn" title="Deshacer: eliminar esta salida" @onclick="() => DeshacerAsync(m.Id)">
                             <MudIcon Icon="@Icons.Material.Rounded.Undo" Size="Size.Small" />
                         </button>
                     </div>
@@ -113,8 +138,16 @@ else
 }
 
 @code {
+    /// <summary>/salida?toner=ID llega con ese tóner ya elegido (desde Stock actual).</summary>
+    [SupplyParameterFromQuery(Name = "toner")] public int? TonerInicial { get; set; }
+
+    private const int MaxRapidos = 6;
+
     private List<StockItem>? _stock;
     private List<StockItem> _frecuentes = [];
+    private List<StockItem> _rapidos = [];
+    private List<int> _pedidosAgencia = [];
+    private bool _deLaAgencia;
     private List<Agencia>? _agencias;
     private List<Movimiento> _ultimas = [];
 
@@ -133,14 +166,37 @@ else
     {
         _agencias = await Catalogo.AgenciasPorUsoAsync();
         await CargarStockAsync();
+        if (TonerInicial is { } id) _toner = _stock!.FirstOrDefault(s => s.Toner.Id == id);
         _ultimas = await Movimientos.UltimasSalidasAsync();
     }
 
     private async Task CargarStockAsync()
     {
         _stock = await Inventario.ObtenerStockAsync();
-        _frecuentes = _stock.Where(s => s.ConsumoMensual > 0).OrderByDescending(s => s.ConsumoMensual).Take(6).ToList();
+        _frecuentes = _stock.Where(s => s.ConsumoMensual > 0).OrderByDescending(s => s.ConsumoMensual).Take(MaxRapidos).ToList();
         if (_toner is not null) _toner = _stock.FirstOrDefault(s => s.Toner.Id == _toner.Toner.Id);
+        ArmarRapidos();
+    }
+
+    /// <summary>Botones rápidos de tóner: primero lo que pide la agencia elegida; se completan con los más usados.</summary>
+    private void ArmarRapidos()
+    {
+        var porId = _stock!.ToDictionary(s => s.Toner.Id);
+        var propios = _pedidosAgencia.Where(porId.ContainsKey).Select(id => porId[id]).Take(MaxRapidos).ToList();
+        _deLaAgencia = propios.Count > 0;
+        _rapidos = propios.Concat(_frecuentes.Where(f => propios.All(p => p.Toner.Id != f.Toner.Id))).Take(MaxRapidos).ToList();
+    }
+
+    private async Task ElegirAgenciaAsync(Agencia a)
+    {
+        _agencia = a;
+        await AlCambiarAgenciaAsync();
+    }
+
+    private async Task AlCambiarAgenciaAsync()
+    {
+        _pedidosAgencia = _agencia is null ? [] : await Catalogo.TonersMasPedidosAsync(_agencia.Id);
+        ArmarRapidos();
     }
 
     private Task<IEnumerable<Agencia>> BuscarAgencia(string texto, CancellationToken _) =>
@@ -156,10 +212,11 @@ else
         try
         {
             var mov = await Movimientos.RegistrarSalidaAsync(DateOnly.FromDateTime(_fecha!.Value), _agencia!.Id, _toner!.Toner.Id, _cantidad, _observacion);
-            var texto = $"Salida registrada · {_cantidad} × {_toner.Toner.Codigo} → {_agencia.Nombre}";
+            var quedan = _toner.Stock - _cantidad;
+            var texto = $"Salida guardada · {_cantidad} × {_toner.Toner.Codigo} → {_agencia.Nombre} · {(quedan == 1 ? "queda 1" : $"quedan {quedan}")}";
             // Un solo aviso a la vez: el de la salida anterior se quita (se puede deshacer desde «Últimas salidas»).
             if (_aviso is not null) Snackbar.Remove(_aviso);
-            _aviso = Snackbar.Add(texto, Severity.Success, o =>
+            _aviso = Snackbar.Add(texto, quedan <= _toner.Toner.StockMinimo ? Severity.Warning : Severity.Success, o =>
             {
                 o.Action = "Deshacer";
                 o.ActionColor = Color.Primary;
@@ -173,14 +230,18 @@ else
             _toner = null;
             _cantidad = 1;
             _observacion = null;
-            if (!otra) _agencia = null;
+            if (!otra)
+            {
+                _agencia = null;
+                _pedidosAgencia = [];
+            }
 
             await CargarStockAsync();
             _ultimas = await Movimientos.UltimasSalidasAsync();
         }
         catch (Exception ex)
         {
-            Snackbar.Add(ex.Message, Severity.Error);
+            Snackbar.Add($"No se guardó la salida: {ex.Message}", Severity.Error);
         }
         finally
         {
@@ -191,7 +252,8 @@ else
     private async Task DeshacerAsync(int id)
     {
         await Movimientos.EliminarAsync(id);
-        Snackbar.Add("Salida eliminada", Severity.Info);
+        if (_aviso is not null) Snackbar.Remove(_aviso);
+        _aviso = Snackbar.Add("Salida deshecha · el stock volvió a como estaba", Severity.Info);
         await CargarStockAsync();
         _ultimas = await Movimientos.UltimasSalidasAsync();
         await InvokeAsync(StateHasChanged);

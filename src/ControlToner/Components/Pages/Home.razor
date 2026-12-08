@@ -3,8 +3,9 @@
 @inject InventarioService Inventario
 @inject MovimientoService Movimientos
 @inject EventosInventario Eventos
+@inject NavigationManager Nav
 
-<PageHeader Titulo="Stock actual" Subtitulo="@($"Al {Ui.Fecha(Ui.Hoy)} · stock = entradas − salidas ± ajustes")">
+<PageHeader Titulo="Stock actual" Subtitulo="@($"Al {Ui.Fecha(Ui.Hoy)} · toca un tóner para registrar su salida")">
     <a href="entrada" class="btn btn-gray"><MudIcon Icon="@Icons.Material.Rounded.SouthWest" /> Entrada</a>
     <a href="salida" class="btn btn-primary"><MudIcon Icon="@Icons.Material.Rounded.NorthEast" /> Registrar salida</a>
 </PageHeader>
@@ -136,7 +137,7 @@ else
                 var i = items[n];
                 var objetivo = Math.Max(1, Math.Max(i.Toner.StockObjetivo, i.Stock));
                 var pct = Math.Clamp(i.Stock * 100.0 / objetivo, 0, 100);
-                <div class="list-row" style="--i:@n">
+                <div class="list-row clickable" style="--i:@n" title="Registrar salida de este tóner" @onclick="@(() => Nav.NavigateTo($"salida?toner={i.Toner.Id}"))">
                     <ColorDot Color="i.Toner.Color" />
                     <div class="list-main">
                         <div class="list-title">@i.Toner.Nombre</div>
@@ -153,6 +154,7 @@ else
                         <div class="muted small" title="Consumo promedio mensual (últimos 3 meses)">@i.ConsumoMensual.ToString("0.#")/mes</div>
                     </div>
                     <div class="list-end solo-ancho" style="width:96px"><EstadoPill Estado="i.Estado" /></div>
+                    <MudIcon Icon="@Icons.Material.Rounded.ChevronRight" Class="ir" />
                 </div>
             }
         </div>

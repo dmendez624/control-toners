@@ -90,7 +90,7 @@ public class MovimientoService(IDbContextFactory<AppDbContext> dbf, EventosInven
         await using var db = await dbf.CreateDbContextAsync();
         var m = await db.Movimientos.FindAsync(id) ?? throw new InvalidOperationException("El movimiento ya no existe.");
         if (m.Tipo == TipoMovimiento.Ajuste)
-            throw new InvalidOperationException("Los ajustes se generan desde un conteo físico y no se editan aquí.");
+            throw new InvalidOperationException("Los ajustes del conteo físico son el stock inicial y no se pueden modificar.");
         if (cantidad <= 0) throw new ArgumentException("La cantidad debe ser mayor que cero.");
         if (m.Tipo == TipoMovimiento.Salida && agenciaId is null) throw new ArgumentException("La salida necesita una agencia.");
 
@@ -110,7 +110,7 @@ public class MovimientoService(IDbContextFactory<AppDbContext> dbf, EventosInven
         var m = await db.Movimientos.FindAsync(id);
         if (m is null) return;
         if (m.Tipo == TipoMovimiento.Ajuste)
-            throw new InvalidOperationException("Los ajustes pertenecen a un conteo físico; elimina el conteo completo.");
+            throw new InvalidOperationException("Los ajustes del conteo físico son el stock inicial y no se pueden eliminar.");
         db.Movimientos.Remove(m);
         await db.SaveChangesAsync();
         eventos.NotificarCambio();

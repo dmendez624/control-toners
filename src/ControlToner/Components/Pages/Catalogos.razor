@@ -3,7 +3,7 @@
 @inject IDialogService Dialogos
 @inject ISnackbar Snackbar
 
-<PageHeader Titulo="Catálogos" Subtitulo="Tóner con su stock mínimo y objetivo, y agencias de destino.">
+<PageHeader Titulo="Catálogos" Subtitulo="Tóner con su stock mínimo y objetivo, y agencias de destino. Toca una fila para editarla.">
     <button class="btn btn-primary" @onclick="NuevoAsync">
         <MudIcon Icon="@Icons.Material.Rounded.Add" /> @(_vista == 0 ? "Nuevo tóner" : "Nueva agencia")
     </button>
@@ -35,7 +35,7 @@ else if (_vista == 0)
                 @for (var n = 0; n < lista.Count; n++)
                 {
                     var t = lista[n];
-                    <tr style="--i:@n;@(t.Activo ? "" : "opacity:.5")" @key="t.Id">
+                    <tr class="clickable" style="--i:@n;@(t.Activo ? "" : "opacity:.5")" @key="t.Id" title="Editar este tóner" @onclick="() => EditarTonerAsync(t)">
                         <td><div style="display:flex;align-items:center;gap:8px"><ColorDot Color="t.Color" Pequeno="true" /><span class="mono">@t.Codigo</span></div></td>
                         <td>
                             <div>@t.Nombre</div>
@@ -45,10 +45,10 @@ else if (_vista == 0)
                         <td class="r">@t.StockMinimo</td>
                         <td class="r">@t.StockObjetivo</td>
                         <td class="r" style="white-space:nowrap">
-                            <button class="icon-btn" title="Editar" @onclick="() => EditarTonerAsync(t)"><MudIcon Icon="@Icons.Material.Rounded.Edit" Size="Size.Small" /></button>
+                            <button class="icon-btn" title="Editar" @onclick="() => EditarTonerAsync(t)" @onclick:stopPropagation="true"><MudIcon Icon="@Icons.Material.Rounded.Edit" Size="Size.Small" /></button>
                             @if (t.Activo)
                             {
-                                <button class="icon-btn" title="Eliminar / desactivar" style="color:var(--red)" @onclick="() => EliminarTonerAsync(t)"><MudIcon Icon="@Icons.Material.Rounded.Delete" Size="Size.Small" /></button>
+                                <button class="icon-btn" title="Eliminar / desactivar" style="color:var(--red)" @onclick="() => EliminarTonerAsync(t)" @onclick:stopPropagation="true"><MudIcon Icon="@Icons.Material.Rounded.Delete" Size="Size.Small" /></button>
                             }
                         </td>
                     </tr>

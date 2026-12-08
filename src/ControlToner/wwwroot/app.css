@@ -892,8 +892,9 @@ a.stat:active { transform: scale(.98); transition-duration: var(--t-press); }
 }
 
 .mud-snackbar .mud-snackbar-icon { color: var(--green) !important; }
-.mud-snackbar.mud-alert-filled-error .mud-snackbar-icon,
 .mud-snackbar.mud-alert-filled-warning .mud-snackbar-icon { color: var(--orange) !important; }
+.mud-snackbar.mud-alert-filled-error .mud-snackbar-icon { color: var(--red) !important; }
+.mud-snackbar.mud-alert-filled-info .mud-snackbar-icon { color: var(--accent) !important; }
 .mud-snackbar .mud-button-root {
     color: var(--accent) !important;
     background: transparent !important;
@@ -905,6 +906,7 @@ a.stat:active { transform: scale(.98); transition-duration: var(--t-press); }
 }
 .mud-snackbar .mud-button-root:hover { background: var(--accent-soft) !important; }
 .mud-snackbar-location-bottom-center { bottom: 28px !important; }
+@media (max-width: 700px) { .mud-snackbar-location-bottom-center { bottom: calc(84px + env(safe-area-inset-bottom)) !important; } }
 
 /* Tabs */
 .mud-tabs-tabbar { background: transparent !important; }
@@ -949,28 +951,91 @@ a.stat:active { transform: scale(.98); transition-duration: var(--t-press); }
 
 #blazor-error-ui .dismiss { cursor: pointer; position: absolute; right: .9rem; top: .65rem; }
 
-/* Casilla numérica compacta (conteo) */
-.input-num {
-    width: 84px;
-    height: 36px;
-    border: 0;
-    border-radius: 9px;
-    background: var(--fill-2);
-    color: var(--text);
-    text-align: center;
-    font: 600 15px var(--font);
-    font-variant-numeric: tabular-nums;
-    outline: none;
-    transition: box-shadow var(--t) var(--ease), background var(--t);
-    -moz-appearance: textfield;
+.grid + .field, .field + .grid { margin-top: 18px; }
+
+/* ---------- Uso rápido (técnicos) ---------- */
+
+/* Tamaños cómodos para tocar: 40 px con mouse, 44 px en pantallas táctiles (mínimo recomendado por Apple). */
+.chip { min-height: 40px; padding: 8px 16px; font-size: 14px; }
+.stepper.sm button { width: 34px; height: 34px; }
+@media (pointer: coarse) {
+    .chip { min-height: 44px; }
+    .icon-btn { width: 44px; height: 44px; }
+    .stepper button { width: 44px; height: 44px; }
+    .stepper.sm button { width: 40px; height: 40px; }
 }
 
-.input-num::placeholder { color: var(--text-3); }
-.input-num:hover { background: var(--fill); }
-.input-num:focus { background: var(--card); box-shadow: 0 0 0 1.5px var(--accent), 0 0 0 5px var(--accent-ring); }
-.input-num::-webkit-outer-spin-button, .input-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+/* Etiqueta pequeña sobre un grupo de chips («Lo que suele pedir…»). */
+.chips-label { margin-top: 10px; font-size: 12px; font-weight: 500; color: var(--text-2); padding-left: 2px; }
+.chips-label + .chips { margin-top: 6px; }
 
-.grid + .field, .field + .grid { margin-top: 18px; }
+/* Fecha con atajos Hoy / Ayer al lado (o debajo si la columna es angosta). */
+.fecha-rapida { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fecha-rapida > :first-child { flex: 1 1 150px; min-width: 0; } /* si no cabe, Hoy/Ayer bajan a otra línea */
+.fecha-rapida .atajos { display: flex; gap: 8px; flex: none; }
+
+/* Aviso bajo la cantidad: naranja si queda bajo el mínimo, rojo si no alcanza o se agota. */
+.field-hint { display: inline-flex; align-items: center; gap: 5px; }
+.field-hint .mud-icon-root { font-size: 17px; }
+.field-hint.error { color: var(--red); font-weight: 600; }
+
+/* Movimiento que no se puede tocar (ajustes del stock inicial). */
+.bloqueado {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12.5px;
+    color: var(--text-2);
+    white-space: nowrap;
+    cursor: default;
+}
+.bloqueado .mud-icon-root { font-size: 15px; }
+
+/* Fila tocable con flecha al final (Stock → Registrar salida). */
+.list-row .ir { color: var(--text-3); flex: none; transition: transform var(--t) var(--ease); }
+.list-row.clickable:hover .ir { transform: translateX(2px); color: var(--accent); }
+.tabla tr.clickable { cursor: pointer; }
+.tabla tr.clickable:hover td { background: var(--fill-2); }
+
+/* Resumen de la entrada: acompaña al bajar (escritorio); en celular queda fijo abajo con el total y Guardar. */
+.resumen-entrada { position: sticky; top: 24px; }
+
+/* Celular: el botón Guardar queda fijo abajo mientras se llena el formulario. */
+@media (max-width: 700px) {
+    .resumen-entrada {
+        top: auto;
+        bottom: 12px;
+        z-index: 5;
+        padding: 12px 14px 12px 18px;
+        background: var(--glass);
+        -webkit-backdrop-filter: saturate(180%) blur(24px);
+        backdrop-filter: saturate(180%) blur(24px);
+        box-shadow: var(--shadow-pop);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 12px;
+        align-items: center;
+    }
+    .resumen-entrada > * { grid-column: 1; }
+    .resumen-entrada .stat-label { display: none; }
+    .resumen-entrada .stat-value { font-size: 26px; margin: 0 !important; }
+    .resumen-entrada .actions { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
+    .actions.fijas { flex-wrap: nowrap; }
+    .actions.fijas > .btn { padding: 0 12px; font-size: 15px; }
+
+    .actions.fijas {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        margin: 20px -20px -20px;
+        padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+        border-radius: 0 0 var(--radius-l) var(--radius-l);
+        background: var(--glass);
+        -webkit-backdrop-filter: saturate(180%) blur(24px);
+        backdrop-filter: saturate(180%) blur(24px);
+        border-top: 1px solid var(--glass-border);
+    }
+}
 
 /* Pantallas angostas */
 .banner { flex-wrap: wrap; }
