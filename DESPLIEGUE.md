@@ -350,13 +350,22 @@ funciona.
 
 ## PARTE E — Actualizar la app más adelante
 
-**1. Dónde:** tu PC, carpeta del proyecto. Genera un zip nuevo en el Escritorio.
+**1. Dónde:** tu PC, carpeta del proyecto. Genera un zip nuevo en el Escritorio. Lo normal es el paquete de
+**solo cambios**: `-Desde` lleva el commit que está instalado en el servidor (lo dice
+`C:\inetpub\wwwroot\toner\version.txt`; los paquetes anteriores al 14/12/2026 no lo traen: ese servidor tenía
+`de2b1b2`).
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\empaquetar.ps1
+powershell -ExecutionPolicy Bypass -File scripts\empaquetar.ps1 -Desde de2b1b2    # <<< commit del servidor
 ```
 
-**2. Dónde:** `172.16.8.20`, SSMS. Respaldo de la base, porque la versión nueva podría traer migraciones.
+Sale `control-toner_cambios_DDMMAA.zip`, con `toner\` (solo los archivos que cambiaron) y `CAMBIOS.txt`, que
+lista los archivos y dice si hay cambios en la base de datos. No lleva `Sql\`, `web.config` ni
+`appsettings.Production.json`. Sin `-Desde` sale el paquete completo `control-toner_DDMMAA.zip` (instalación
+desde cero, Partes A–D). Los pasos de abajo sirven igual para los dos: solo cambia el nombre del zip.
+
+**2. Dónde:** `172.16.8.20`, SSMS. Respaldo de la base. **Solo es obligatorio si `CAMBIOS.txt` dice «HAY
+MIGRACIONES NUEVAS»**, aunque nunca está de más.
 
 ```sql
 DECLARE @f nvarchar(300) = N'C:\Respaldos\toner\ControlToner_' + FORMAT(SYSDATETIME(), 'yyyyMMdd_HHmm') + N'.bak';
@@ -366,8 +375,8 @@ BACKUP DATABASE ControlToner TO DISK = @f WITH COPY_ONLY, INIT, CHECKSUM;
 **3. Dónde:** `172.16.8.10`, PowerShell como administrador, con el zip nuevo copiado a `C:\Respaldos\toner`.
 
 ```powershell
-$zip   = 'C:\Respaldos\toner\control-toner_DDMMAA.zip'          # <<< el zip nuevo
-$nuevo = 'C:\Respaldos\toner\control-toner_DDMMAA'
+$zip   = 'C:\Respaldos\toner\control-toner_cambios_DDMMAA.zip'  # <<< el zip nuevo
+$nuevo = 'C:\Respaldos\toner\control-toner_cambios_DDMMAA'
 $app   = 'C:\inetpub\wwwroot\toner'
 $copia = 'C:\Respaldos\toner\app_' + (Get-Date -Format 'yyyyMMdd_HHmm')
 
@@ -384,6 +393,9 @@ Notas:
 - `app_offline.htm` apaga la app mientras se copian los archivos.
 - `/XF` conserva el `appsettings.Production.json` (con la clave) y el `web.config` (con la IP) que ya
   están en el servidor.
+- Con el paquete de solo cambios, robocopy reemplaza únicamente los archivos que trae; el resto queda igual.
+- Al terminar, `C:\inetpub\wwwroot\toner\version.txt` dice el commit nuevo: es el que va en `-Desde` la
+  próxima vez.
 
 ✅ Abrir http://localhost/toner/ en el servidor y después desde la central.
 

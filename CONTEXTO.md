@@ -11,7 +11,7 @@ movimientos, reporte mensual y pedido sugerido.
 - Base de datos: SQL Server Express de esta computadora (`.\SQLEXPRESS`), base **ControlToner**
 - **Producción:** http://fafidess-cloud.iso.com.gt/toner. La app vive en IIS en `172.16.8.10` (aplicación `/toner`) y
   la base en SQL Server 2022 en `172.16.8.20`. Solo se puede abrir desde la IP de la central. Instalación y
-  actualizaciones en [DESPLIEGUE.md](DESPLIEGUE.md); para actualizar: `scripts\empaquetar.ps1` + Parte E. Si alguien
+  actualizaciones en [DESPLIEGUE.md](DESPLIEGUE.md); para actualizar: `scripts\empaquetar.ps1 -Desde <commit del servidor>` + Parte E. Si alguien
   entra a `/toner` sin la barra final, la app lo lleva a `/toner/`.
 - La base local (`.\SQLEXPRESS`) y http://localhost:5171 quedan para desarrollo y pruebas.
 
@@ -159,6 +159,7 @@ reglas).
 | 07/12/2026 | `ca7687d` | Empaquetado para producción: ruta `/toner`, `web.config` con restricción por IP, plantilla de configuración sin clave, scripts SQL (restaurar, `login_toner`, verificar), `empaquetar.ps1` y DESPLIEGUE.md. |
 | 08/12/2026 | — | Se quitó «Conteo físico» (los ajustes del stock inicial quedan y no se pueden borrar), mejoras de uso rápido para técnicos, Excel del pedido con el formato exacto de Compras y `/toner` → `/toner/`. |
 | 14/12/2026 | — | **Ajustar stock** desde Stock (balanza): cantidad real + motivo + comentario; el ajuste se puede eliminar en Movimientos. |
+| 14/12/2026 | — | Paquete de **solo cambios** (`empaquetar.ps1 -Desde <commit>`), `version.txt` en la app y Parte E de DESPLIEGUE.md al día. |
 
 ---
 
@@ -185,7 +186,8 @@ reglas).
 **Comandos:**
 - Probar: `dotnet test`
 - Desarrollo: `dotnet run --project src/ControlToner`
-- Publicar cambios en el servidor: `scripts\empaquetar.ps1` y seguir la **Parte E** de DESPLIEGUE.md (no pisa la
+- Publicar cambios en el servidor: `scripts\empaquetar.ps1 -Desde <commit>` (el commit está en `version.txt` de la
+  app en el servidor; sale un zip solo con los archivos que cambiaron) y seguir la **Parte E** de DESPLIEGUE.md (no pisa la
   clave ni la IP del servidor).
 - Publicar cambios en la app local: cerrar la ventana «NO CERRAR» y ejecutar `"Control de Toner.bat" actualizar`.
 - Nueva migración: `dotnet ef migrations add <Nombre> --project src/ControlToner -o Data/Migrations`

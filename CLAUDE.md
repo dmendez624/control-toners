@@ -134,8 +134,13 @@ Catálogos (Tóner, Agencias).
 - Ruta base: `"PathBase"` en configuración → `UsePathBase` antes de `UseRouting` (explícito en Program.cs); `<base href>`
   sale de `Request.PathBase`. En local no hay PathBase y la app sigue en `/`. Nunca usar rutas con `/` inicial.
   `/toner` sin barra final redirige (302) a `/toner/` (middleware en Program.cs, compara con `RawTarget`).
-- Actualizar el servidor = `scripts\empaquetar.ps1` + **Parte E de DESPLIEGUE.md**: el robocopy excluye
-  `appsettings.Production.json` (clave) y `web.config` (IP), así que nunca se pisan los del servidor.
+- Actualizar el servidor = `scripts\empaquetar.ps1 -Desde <commit del servidor>` + **Parte E de DESPLIEGUE.md**: el
+  robocopy excluye `appsettings.Production.json` (clave) y `web.config` (IP), así que nunca se pisan los del servidor.
+- Paquete de solo cambios (`-Desde`, 14/12/2026, pedido del usuario: sin Sql/ ni nada que no cambió): publica también
+  ese commit en un worktree temporal y deja en toner/ solo lo distinto (byte a byte; los .json de config sin fines de
+  línea; wwwroot y `*.staticwebassets.endpoints.json` siempre byte a byte porque el manifiesto guarda tamaño/hash).
+  Trae `CAMBIOS.txt` (archivos + aviso si hay migraciones). Todo paquete lleva `toner\version.txt` con el commit.
+  **Instalado en el servidor: `de2b1b2`, hasta que el usuario suba el paquete del 14/12/2026 (`1cd286e`).**
 - `deploy/web.config`: ANCM in-process, WebSockets, `ipSecurity allowUnlisted="false"` con marcador `0.0.0.0` para la
   IP pública de la central (cerrado por defecto) + localhost. Requiere desbloquear la sección ipSecurity en IIS.
 - `deploy/appsettings.Production.plantilla.json`: PathBase `/toner` y cadena con `__CONTRASEÑA__`. El empaquetado la
