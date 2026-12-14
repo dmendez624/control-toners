@@ -40,7 +40,7 @@
 - Pruebas: `dotnet test` (usan la BD `ControlToner_Pruebas`, se crea y se borra sola).
 - Re-importar datos iniciales (BORRA TODO): `dotnet run --project src/ControlToner -- --importar` (pide escribir SI).
   **⚠️ NO usar ya**: desde el 30/11/2026 la BD tiene movimientos reales. Correcciones de stock: editar/eliminar el
-  movimiento equivocado en Movimientos o registrar una entrada/salida con observación (ya no hay Conteo físico).
+  movimiento equivocado en Movimientos o usar **Ajustar stock** (balanza en Stock).
 - Respaldo: `sqlcmd -S .\SQLEXPRESS -E -Q "BACKUP DATABASE ControlToner TO DISK = N'ControlToner.bak' WITH COPY_ONLY, INIT"`
   (queda en `C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\`).
 - `CONTEXTO.md`: resumen completo del proyecto para el usuario (mantenerlo al día junto con este archivo).
@@ -67,7 +67,7 @@
 - **El stock se calcula siempre** = Σ movimientos (entradas − salidas ± ajustes). No hay columna de stock guardada.
 
 ## Pantallas (aprobadas)
-Inicio/Stock actual (alerta bajo mínimo) · Registrar salida (pocos clics, "Guardar y otra") ·
+Inicio/Stock actual (alerta bajo mínimo) + Ajustar stock (diálogo) · Registrar salida (pocos clics, "Guardar y otra") ·
 Registrar entrada (varias líneas) · Movimientos (historial filtrable) · Reporte mensual · Pedido sugerido ·
 Catálogos (Tóner, Agencias).
 - **«Conteo físico» se quitó** (08/12/2026, pedido del usuario: los técnicos no lo usan). Sin menú, página ni ruta
@@ -79,8 +79,12 @@ Catálogos (Tóner, Agencias).
 - Las salidas pueden dejar el stock negativo (solo se advierte), para no bloquear el registro si el dato está desfasado.
 - Tóner y agencias con movimientos no se borran: se desactivan. Un tóner desactivado no sale en Stock ni
   en Pedido, y en el reporte mensual solo aparece en los meses en que tuvo movimientos.
-- Los ajustes solo nacen de un conteo físico y **no se pueden editar ni eliminar** (MovimientoService lo rechaza; en
-  Movimientos se ven con candado «Stock inicial»). Siguen sumando al stock y salen en Movimientos y en el RESUMEN.
+- Los ajustes del conteo #1 (ConteoId) son el stock inicial y **no se pueden editar ni eliminar** (MovimientoService lo
+  rechaza; en Movimientos se ven con candado «Stock inicial»). Siguen sumando al stock y salen en Movimientos y en el RESUMEN.
+- **Ajustar stock** (14/12/2026, pedido del usuario): botón de balanza en cada fila de Stock → `AjusteDialog` →
+  `MovimientoService.AjustarStockAsync`: Ajuste sin ConteoId por (real − stock actual), fecha de hoy, Referencia = motivo
+  (`MotivosAjuste`: Conteo físico por defecto, Error al registrar, Tóner dañado o defectuoso, Otro → comentario
+  obligatorio), Observacion = «Sistema X, real Y · comentario». No se editan; **sí se eliminan** en Movimientos.
 - **Pedido sugerido**: para tóner con stock ≤ mínimo, sugerido = `StockObjetivo − stock actual`;
   se muestra el **consumo promedio mensual de los últimos 3 meses** como referencia; la cantidad es editable.
   Exporta `Pedido_Toner_AAAA-MM-DD.xlsx` con el **formato exacto de Compras** (no cambiarlo): una sola hoja desde A1,
@@ -110,7 +114,7 @@ Catálogos (Tóner, Agencias).
   se toma el máximo de apariciones en un archivo, no la suma.
 - W1510A y CF258A no aparecen en el conteo del 25/11: se cargaron **provisionales** (`"provisional": true`)
   = pedido del 20/11 (factura: 40 y 20) − salidas hasta el 25/11 → 20 y 16. **Pendiente de confirmar por el usuario**
-  (si difiere: entrada o salida de corrección con observación, ya que no hay Conteo físico).
+  (si difiere: Ajustar stock con motivo «Conteo físico»).
 - **Kyocera ECOSYS MA4500: NO se controla en este sistema** (decisión del usuario 27/11/2026). El generador
   ignora las filas KYOCERA de los Excel; se borró también de la BD en uso (tenía 1 entrada del 11/09).
 - StockMinimo/StockObjetivo iniciales los propuso Claude (consumo sep–nov y últimos pedidos); se editan en Catálogos.

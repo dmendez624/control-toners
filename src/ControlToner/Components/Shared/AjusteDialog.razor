@@ -1,0 +1,96 @@
+@inject MovimientoService Movimientos
+
+<MudDialog>
+    <TitleContent>Ajustar stock</TitleContent>
+    <DialogContent>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+            <ColorDot Color="Toner.Color" />
+            <div>
+                <div style="font-weight:600">@Toner.Nombre</div>
+                <div class="muted small"><span class="mono">@Toner.Codigo</span> · en el sistema: <strong>@StockSistema</strong></div>
+            </div>
+        </div>
+
+        <div class="field">
+            <span class="field-label">¿Cuántos hay en realidad?</span>
+            <Stepper @bind-Valor="_real" Minimo="0" />
+            @if (Diferencia == 0)
+            {
+                <span class="field-hint">Igual que el sistema: cambia la cantidad para ajustar.</span>
+            }
+            else
+            {
+                <span class="field-hint">
+                    <span class="@(Diferencia > 0 ? "pos" : "neg")">@(Diferencia > 0 ? "+" : "−")@Math.Abs(Diferencia)</span>
+                    el stock pasa de @StockSistema a @_real
+                </span>
+            }
+        </div>
+
+        <div class="field">
+            <span class="field-label">Motivo</span>
+            <div class="chips" style="margin-top:0">
+                @foreach (var m in MovimientoService.MotivosAjuste)
+                {
+                    <button type="button" class="chip @(_motivo == m ? "activo" : "")" @onclick="() => _motivo = m">@m</button>
+                }
+            </div>
+        </div>
+
+        <div class="field">
+            <span class="field-label">Comentario @(EsOtro ? "" : "(opcional)")</span>
+            <MudTextField T="string" @bind-Value="_comentario" @bind-Value:after="() => _error = null" Immediate="true"
+                          Placeholder="@(EsOtro ? "Explica por qué se cambia la cantidad" : "Ej.: se encontraron 2 en la bodega de arriba")"
+                          Variant="Variant.Outlined" Margin="Margin.Dense" Lines="2" MaxLength="300" />
+        </div>
+
+        @if (_error is not null)
+        {
+            <div class="field-hint warn" style="margin-top:12px">@_error</div>
+        }
+    </DialogContent>
+    <DialogActions>
+        <button class="btn btn-gray" @onclick="() => Dialogo.Cancel()">Cancelar</button>
+        <button class="btn btn-primary" @onclick="GuardarAsync" disabled="@(_guardando || Diferencia == 0)">Guardar ajuste</button>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialogo { get; set; } = null!;
+    [Parameter] public Toner Toner { get; set; } = null!;
+    [Parameter] public int StockSistema { get; set; }
+
+    private int _real;
+    private string _motivo = MovimientoService.MotivosAjuste[0];
+    private string? _comentario;
+    private string? _error;
+    private bool _guardando;
+
+    private int Diferencia => _real - StockSistema;
+    private bool EsOtro => _motivo == "Otro";
+
+    protected override void OnInitialized() => _real = Math.Max(0, StockSistema);
+
+    private async Task GuardarAsync()
+    {
+        if (EsOtro && string.IsNullOrWhiteSpace(_comentario))
+        {
+            _error = "Con el motivo «Otro», escribe un comentario.";
+            return;
+        }
+        _guardando = true;
+        try
+        {
+            var mov = await Movimientos.AjustarStockAsync(Toner.Id, _real, _motivo, _comentario);
+            Dialogo.Close(DialogResult.Ok(mov.Cantidad));
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _guardando = false;
+        }
+    }
+}

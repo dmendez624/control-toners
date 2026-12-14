@@ -129,6 +129,37 @@ public class InventarioTests(BaseDatosPrueba bd)
     }
 
     [Fact]
+    public async Task Ajustar_stock_deja_la_cantidad_real_con_motivo_y_se_puede_deshacer()
+    {
+        await bd.CargarSeedAsync();
+        int w1510;
+        await using (var db = bd.Fabrica.CreateDbContext())
+            w1510 = (await db.Toners.SingleAsync(t => t.Codigo == "W1510A")).Id;
+        var mov = new MovimientoService(bd.Fabrica, _eventos);
+        var antes = (await StockPorCodigoAsync())["W1510A"];
+
+        var ajuste = await mov.AjustarStockAsync(w1510, antes + 2, "Conteo físico", "  estaban en otra caja ");
+        Assert.Equal(antes + 2, (await StockPorCodigoAsync())["W1510A"]);
+        Assert.Equal(TipoMovimiento.Ajuste, ajuste.Tipo);
+        Assert.Equal(2, ajuste.Cantidad);
+        Assert.Null(ajuste.ConteoId);
+        Assert.Equal("Conteo físico", ajuste.Referencia);
+        Assert.Equal($"Sistema {antes}, real {antes + 2} · estaban en otra caja", ajuste.Observacion);
+
+        // Hacia abajo también; y si ya cuadra, no se registra nada.
+        await mov.AjustarStockAsync(w1510, antes - 1, "Tóner dañado o defectuoso");
+        Assert.Equal(antes - 1, (await StockPorCodigoAsync())["W1510A"]);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => mov.AjustarStockAsync(w1510, antes - 1, "Conteo físico"));
+        await Assert.ThrowsAsync<ArgumentException>(() => mov.AjustarStockAsync(w1510, -1, "Conteo físico"));
+
+        // Un ajuste manual no se edita, pero sí se elimina (a diferencia del stock inicial).
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            mov.ActualizarAsync(ajuste.Id, ajuste.Fecha, w1510, null, 1, null, null));
+        await mov.EliminarAsync(ajuste.Id);
+        Assert.Equal(antes - 3, (await StockPorCodigoAsync())["W1510A"]);
+    }
+
+    [Fact]
     public async Task El_reporte_mensual_respeta_el_formato_CONTROL_DE_TONER_y_trae_RESUMEN()
     {
         await bd.CargarSeedAsync();

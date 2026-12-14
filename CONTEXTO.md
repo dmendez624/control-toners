@@ -55,10 +55,10 @@ en esa misma carpeta.
 
 | Pantalla | Para qué sirve |
 |---|---|
-| **Stock actual** (inicio) | Stock de cada tóner, aviso de los que están bajo mínimo o agotados, búsqueda y filtros por estado o marca. **Tocar un tóner abre «Registrar salida» con ese tóner ya elegido.** |
+| **Stock actual** (inicio) | Stock de cada tóner, aviso de los que están bajo mínimo o agotados, búsqueda y filtros por estado o marca. **Tocar un tóner abre «Registrar salida» con ese tóner ya elegido.** El botón de **balanza** abre «Ajustar stock»: se escribe cuántos hay en realidad, se elige el motivo (Conteo físico, Error al registrar, Tóner dañado o defectuoso, Otro) y un comentario opcional. |
 | **Registrar salida** | Agencia (atajos a las que más piden), tóner (al elegir la agencia, primero **lo que esa agencia suele pedir**), cantidad y fecha (atajos **Hoy / Ayer**). Avisa en naranja si queda bajo el mínimo y en rojo si no alcanza. Botón «Guardar y otra». El aviso dice cuánto queda y trae **Deshacer**. |
 | **Registrar entrada** | Ingreso de un pedido con varias líneas, referencia (factura), atajos Hoy / Ayer y opción «Usar pedido sugerido». Los tóner bajo el mínimo se agregan **con un toque** y siempre queda una línea vacía para el siguiente. |
-| **Movimientos** | Historial con períodos rápidos (Este mes, Mes pasado, Últimos 3 meses, Todo), filtros por tipo, tóner y agencia (se buscan escribiendo), edición y eliminación. Los ajustes del stock inicial salen con candado y **no se pueden modificar**. |
+| **Movimientos** | Historial con períodos rápidos (Este mes, Mes pasado, Últimos 3 meses, Todo), filtros por tipo, tóner y agencia (se buscan escribiendo), edición y eliminación. Los ajustes del stock inicial salen con candado y **no se pueden modificar**; los ajustes manuales no se editan pero **sí se eliminan** (para corregir uno: eliminarlo y volver a ajustar). |
 | **Reporte mensual** | Formato «CONTROL DE TONER» + RESUMEN + salidas por agencia. **Exporta a Excel y a PDF.** Los primeros 5 días del mes abre en el mes anterior (el que toca cerrar). |
 | **Pedido sugerido** | Tóner bajo mínimo con la cantidad sugerida (editable) y buscador para **agregar otro tóner**. Exporta el Excel con el formato de Compras: `Suministro \| Cantidad`, encabezado amarillo en negrita, bordes finos y solo los tóner con cantidad. |
 | **Catálogos** | Alta, edición y baja de tóner (mínimo, objetivo, descripción para pedido) y de agencias. Tocar una fila la edita. |
@@ -81,8 +81,11 @@ reglas).
   promedio como referencia y la cantidad siempre se puede cambiar.
 - Una salida puede dejar el stock negativo: el sistema avisa pero no bloquea, para no frenar el registro.
 - Los **ajustes** del conteo físico #1 (25/11/2026) son el **stock inicial** de todo el sistema: siguen sumando
-  al stock, salen en Movimientos y en el RESUMEN del reporte, y **no se pueden editar ni eliminar**. Ya no se
-  crean ajustes nuevos (no hay pantalla de conteo).
+  al stock, salen en Movimientos y en el RESUMEN del reporte, y **no se pueden editar ni eliminar**.
+- **Ajustar stock** (desde el 14/12/2026, botón de balanza en Stock): registra un ajuste por la diferencia
+  entre la cantidad real y el stock del sistema, con fecha de hoy, el motivo en «Referencia» y en la observación
+  «Sistema X, real Y · comentario». Con motivo «Otro» el comentario es obligatorio. Estos ajustes no se editan,
+  pero sí se pueden eliminar desde Movimientos.
 - Un tóner o agencia **con movimientos no se borra: se desactiva**. Un tóner desactivado no aparece en Stock
   ni en Pedido, y en el reporte solo sale en los meses en que tuvo movimientos.
 - **Reporte mensual (Excel)**:
@@ -121,7 +124,7 @@ reglas).
   17 ajustes del conteo. Stock total al 25/11: **183**.
 - **W1510A = 20 y CF258A = 16 son provisionales**: no estaban en el conteo del 25/11, así que se calcularon
   como pedido del 20/11 (40 y 20) menos las salidas hasta el 25/11. **Falta confirmar el conteo real.** Si
-  difiere, se registra una entrada o salida de corrección con una observación que lo explique.
+  difiere, se corrige con **Ajustar stock** (motivo «Conteo físico»).
 - Desde el 30/11/2026 la base ya tiene **movimientos reales registrados en la app**.
 
 ---
@@ -155,6 +158,7 @@ reglas).
 | 07/12/2026 | `82a66e1` | Diseño pulido estilo Apple: sin parpadeo al cargar, respuesta inmediata al tocar, controles segmentados con píldora deslizante, alturas y colores consistentes, filtros de Movimientos automáticos. |
 | 07/12/2026 | `ca7687d` | Empaquetado para producción: ruta `/toner`, `web.config` con restricción por IP, plantilla de configuración sin clave, scripts SQL (restaurar, `login_toner`, verificar), `empaquetar.ps1` y DESPLIEGUE.md. |
 | 08/12/2026 | — | Se quitó «Conteo físico» (los ajustes del stock inicial quedan y no se pueden borrar), mejoras de uso rápido para técnicos, Excel del pedido con el formato exacto de Compras y `/toner` → `/toner/`. |
+| 14/12/2026 | — | **Ajustar stock** desde Stock (balanza): cantidad real + motivo + comentario; el ajuste se puede eliminar en Movimientos. |
 
 ---
 

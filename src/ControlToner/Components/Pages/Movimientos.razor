@@ -4,7 +4,7 @@
 @inject IDialogService Dialogos
 @inject ISnackbar Snackbar
 
-<PageHeader Titulo="Movimientos" Subtitulo="Historial de entradas, salidas y ajustes del stock inicial. Para corregir uno, toca el lápiz." />
+<PageHeader Titulo="Movimientos" Subtitulo="Historial de entradas, salidas y ajustes. Para corregir uno, toca el lápiz (un ajuste se elimina y se vuelve a hacer)." />
 
 <div class="card" style="margin-bottom:16px">
     <div class="chips" style="margin:0 0 14px">
@@ -93,12 +93,16 @@ else
                         </td>
                         <td>@(m.Agencia?.Nombre ?? "—")</td>
                         <td class="r @(m.Efecto > 0 ? "pos" : "neg")">@(m.Efecto > 0 ? "+" : "−")@Math.Abs(m.Efecto)</td>
-                        <td class="muted small" style="max-width:280px"><div class="clamp-2" title="@(m.Referencia ?? m.Observacion)">@(m.Referencia ?? m.Observacion)</div></td>
+                        <td class="muted small" style="max-width:280px"><div class="clamp-2" title="@Detalle(m)">@Detalle(m)</div></td>
                         <td class="r" style="white-space:nowrap">
                             @if (m.Tipo != TipoMovimiento.Ajuste)
                             {
                                 <button class="icon-btn" title="Editar" @onclick="() => EditarAsync(m)"><MudIcon Icon="@Icons.Material.Rounded.Edit" Size="Size.Small" /></button>
                                 <button class="icon-btn" title="Eliminar" style="color:var(--red)" @onclick="() => EliminarAsync(m)"><MudIcon Icon="@Icons.Material.Rounded.Delete" Size="Size.Small" /></button>
+                            }
+                            else if (m.ConteoId is null)
+                            {
+                                <button class="icon-btn" title="Eliminar ajuste" style="color:var(--red)" @onclick="() => EliminarAsync(m)"><MudIcon Icon="@Icons.Material.Rounded.Delete" Size="Size.Small" /></button>
                             }
                             else
                             {
@@ -161,6 +165,10 @@ else
     private Task<IEnumerable<Agencia>> BuscarAgencia(string texto, CancellationToken _) =>
         Task.FromResult(_agencias.Where(a => Ui.Coincide(texto, a.Nombre, a.Region)).AsEnumerable());
 
+    /// <summary>Referencia y observación juntas (en un ajuste: motivo · sistema/real · comentario).</summary>
+    private static string Detalle(Movimiento m) =>
+        string.Join(" · ", new[] { m.Referencia, m.Observacion }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
     private int IndiceTipo => _tipo switch { TipoMovimiento.Salida => 1, TipoMovimiento.Entrada => 2, TipoMovimiento.Ajuste => 3, _ => 0 };
 
     private async Task FiltrarTipoAsync(TipoMovimiento? tipo)
@@ -204,7 +212,7 @@ else
     {
         var ok = await Dialogos.ShowMessageBoxAsync(
             "¿Eliminar movimiento?",
-            $"{Ui.NombreTipo(m.Tipo)} de {m.Cantidad} × {m.Toner.Codigo} del {Ui.Fecha(m.Fecha)}{(m.Agencia is null ? "" : " · " + m.Agencia.Nombre)}. El stock se recalculará como si no hubiera existido.",
+            $"{Ui.NombreTipo(m.Tipo)} de {(m.Tipo == TipoMovimiento.Ajuste ? m.Cantidad.ToString("+0;−0") : m.Cantidad)} × {m.Toner.Codigo} del {Ui.Fecha(m.Fecha)}{(m.Agencia is null ? "" : " · " + m.Agencia.Nombre)}. El stock se recalculará como si no hubiera existido.",
             yesText: "Eliminar", cancelText: "Cancelar");
         if (ok != true) return;
         try

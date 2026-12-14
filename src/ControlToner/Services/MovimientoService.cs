@@ -62,6 +62,42 @@ public class MovimientoService(IDbContextFactory<AppDbContext> dbf, EventosInven
         return validas.Count;
     }
 
+    /// <summary>Motivos que se ofrecen al ajustar el stock a mano (el primero es el de por defecto).</summary>
+    public static readonly string[] MotivosAjuste =
+        ["Conteo físico", "Error al registrar", "Tóner dañado o defectuoso", "Otro"];
+
+    /// <summary>
+    /// Deja el stock de un tóner igual a la cantidad real (p. ej. tras contar en bodega): registra un Ajuste por la
+    /// diferencia con el stock actual del sistema. El motivo va en Referencia; el comentario en la observación.
+    /// </summary>
+    public async Task<Movimiento> AjustarStockAsync(int tonerId, int cantidadReal, string motivo, string? comentario = null)
+    {
+        if (cantidadReal < 0) throw new ArgumentException("La cantidad real no puede ser negativa.");
+        if (string.IsNullOrWhiteSpace(motivo)) throw new ArgumentException("Elige el motivo del ajuste.");
+
+        await using var db = await dbf.CreateDbContextAsync();
+        var enSistema = await db.Movimientos.Where(m => m.TonerId == tonerId)
+            .SumAsync(m => m.Tipo == TipoMovimiento.Salida ? -m.Cantidad : m.Cantidad);
+        var diferencia = cantidadReal - enSistema;
+        if (diferencia == 0) throw new InvalidOperationException($"El sistema ya tiene {cantidadReal}: no hay nada que ajustar.");
+
+        var obs = $"Sistema {enSistema}, real {cantidadReal}";
+        if (Limpiar(comentario) is { } c) obs += $" · {c}";
+        var mov = new Movimiento
+        {
+            Fecha = DateOnly.FromDateTime(DateTime.Today),
+            Tipo = TipoMovimiento.Ajuste,
+            TonerId = tonerId,
+            Cantidad = diferencia,
+            Referencia = motivo.Trim(),
+            Observacion = obs.Length > 500 ? obs[..500] : obs
+        };
+        db.Movimientos.Add(mov);
+        await db.SaveChangesAsync();
+        eventos.NotificarCambio();
+        return mov;
+    }
+
     public async Task<List<Movimiento>> ListarAsync(FiltroMovimientos f, int? maximo = null)
     {
         await using var db = await dbf.CreateDbContextAsync();
@@ -90,7 +126,9 @@ public class MovimientoService(IDbContextFactory<AppDbContext> dbf, EventosInven
         await using var db = await dbf.CreateDbContextAsync();
         var m = await db.Movimientos.FindAsync(id) ?? throw new InvalidOperationException("El movimiento ya no existe.");
         if (m.Tipo == TipoMovimiento.Ajuste)
-            throw new InvalidOperationException("Los ajustes del conteo físico son el stock inicial y no se pueden modificar.");
+            throw new InvalidOperationException(m.ConteoId is null
+                ? "Un ajuste no se edita: elimínalo y vuelve a ajustar el stock."
+                : "Los ajustes del conteo físico son el stock inicial y no se pueden modificar.");
         if (cantidad <= 0) throw new ArgumentException("La cantidad debe ser mayor que cero.");
         if (m.Tipo == TipoMovimiento.Salida && agenciaId is null) throw new ArgumentException("La salida necesita una agencia.");
 
@@ -109,7 +147,8 @@ public class MovimientoService(IDbContextFactory<AppDbContext> dbf, EventosInven
         await using var db = await dbf.CreateDbContextAsync();
         var m = await db.Movimientos.FindAsync(id);
         if (m is null) return;
-        if (m.Tipo == TipoMovimiento.Ajuste)
+        // Los ajustes del conteo #1 son el stock inicial; los ajustes manuales (sin conteo) sí se pueden deshacer.
+        if (m.Tipo == TipoMovimiento.Ajuste && m.ConteoId is not null)
             throw new InvalidOperationException("Los ajustes del conteo físico son el stock inicial y no se pueden eliminar.");
         db.Movimientos.Remove(m);
         await db.SaveChangesAsync();

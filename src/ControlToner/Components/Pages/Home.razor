@@ -4,8 +4,10 @@
 @inject MovimientoService Movimientos
 @inject EventosInventario Eventos
 @inject NavigationManager Nav
+@inject IDialogService Dialogos
+@inject ISnackbar Snackbar
 
-<PageHeader Titulo="Stock actual" Subtitulo="@($"Al {Ui.Fecha(Ui.Hoy)} · toca un tóner para registrar su salida")">
+<PageHeader Titulo="Stock actual" Subtitulo="@($"Al {Ui.Fecha(Ui.Hoy)} · toca un tóner para registrar su salida o la balanza para ajustar su stock")">
     <a href="entrada" class="btn btn-gray"><MudIcon Icon="@Icons.Material.Rounded.SouthWest" /> Entrada</a>
     <a href="salida" class="btn btn-primary"><MudIcon Icon="@Icons.Material.Rounded.NorthEast" /> Registrar salida</a>
 </PageHeader>
@@ -127,6 +129,19 @@ else
 
     public void Dispose() => Eventos.Cambio -= Recargar;
 
+    private async Task AjustarAsync(StockItem i)
+    {
+        var parametros = new DialogParameters<AjusteDialog>
+        {
+            { x => x.Toner, i.Toner },
+            { x => x.StockSistema, i.Stock }
+        };
+        var dlg = await Dialogos.ShowAsync<AjusteDialog>(null, parametros);
+        var r = await dlg.Result;
+        if (r is { Canceled: false, Data: int dif })
+            Snackbar.Add($"Stock de {i.Toner.Codigo} ajustado a {i.Stock + dif} ({(dif > 0 ? "+" : "−")}{Math.Abs(dif)})", Severity.Success);
+    }
+
     private static string Clase(EstadoStock e) => e switch { EstadoStock.Agotado => "agotado", EstadoStock.Bajo => "bajo", _ => "" };
 
     private RenderFragment Lista(List<StockItem> items) => __builder =>
@@ -154,6 +169,9 @@ else
                         <div class="muted small" title="Consumo promedio mensual (últimos 3 meses)">@i.ConsumoMensual.ToString("0.#")/mes</div>
                     </div>
                     <div class="list-end solo-ancho" style="width:96px"><EstadoPill Estado="i.Estado" /></div>
+                    <button class="icon-btn" title="Ajustar stock (conteo físico)" aria-label="Ajustar stock" @onclick="() => AjustarAsync(i)" @onclick:stopPropagation="true">
+                        <MudIcon Icon="@Icons.Material.Rounded.Balance" Size="Size.Small" />
+                    </button>
                     <MudIcon Icon="@Icons.Material.Rounded.ChevronRight" Class="ir" />
                 </div>
             }
